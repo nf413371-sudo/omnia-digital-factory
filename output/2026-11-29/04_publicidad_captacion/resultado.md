@@ -1,31 +1,31 @@
 **Guiones de TikTok/Reels:**
 
-1. (0s-3s): Presentación con música alegre y texto "¿Quieres mejorar tu productividad?"
-(4s-8s): Muestra una persona organizada y enfocada en su trabajo.
-(9s-15s): Texto "Con nuestras herramientas administrativas, puedes lograrlo".
-(16s-20s): Muestra la herramienta en acción.
-(21s-25s): Llamada a la acción "¡Prueba ahora! [link de pago]"
+1. (0s-5s): Presentación con música alegre y texto "¿Quieres mejorar tu productividad?"
+(5s-10s): Imagen de una persona organizada y enfocada en su trabajo
+(10s-15s): Texto "Con nuestras herramientas administrativas, puedes lograrlo"
+(15s-20s): Imagen de la herramienta con pantalla dividida
+(20s-25s): Texto "Inscríbete ahora" y link de pago en la pantalla
 
-2. (0s-3s): Animación con texto "¿Estás listo para aumentar tus ventas?"
-(4s-8s): Muestra un gráfico de ventas en aumento.
-(9s-15s): Texto "Nuestro curso de marketing te enseña a hacerlo".
-(16s-20s): Muestra un testimonio de un cliente satisfecho.
-(21s-25s): Llamada a la acción "¡Inscríbete ahora! [link de pago]"
+2. (0s-5s): Animación de una persona estresada por el trabajo
+(5s-10s): Texto "¿Sientes que no tienes tiempo para todo?"
+(10s-15s): Imagen de una persona relajada y organizada
+(15s-20s): Texto "Nuestras herramientas te ayudan a gestionar tu tiempo de manera efectiva"
+(20s-25s): Texto "Descubre cómo" y link de pago en la pantalla
 
-3. (0s-3s): Presentación con texto "¿Quieres reducir el estrés en tu vida?"
-(4s-8s): Muestra una persona relajada y sonriente.
-(9s-15s): Texto "Nuestras herramientas de gestión del tiempo te ayudan".
-(16s-20s): Muestra una aplicación de gestión del tiempo.
-(21s-25s): Llamada a la acción "¡Descarga ahora! [link de pago]"
+3. (0s-5s): Imagen de una persona con una idea innovadora
+(5s-10s): Texto "¿Quieres llevar tu negocio al siguiente nivel?"
+(10s-15s): Imagen de una persona trabajando con nuestras herramientas
+(15s-20s): Texto "Con nuestras soluciones, puedes impulsar tu crecimiento"
+(20s-25s): Texto "Inicia tu camino al éxito" y link de pago en la pantalla
 
 **Post para LinkedIn:**
 
-"¿Buscas mejorar tu productividad y aumentar tus ventas? En OMNIA Digital, ofrecemos herramientas administrativas y cursos de marketing para ayudarte a lograr tus objetivos. ¡Prueba nuestras herramientas ahora y comienza a ver resultados! [link de pago] #productividad #marketing #ventas"
+"¿Buscas mejorar la eficiencia de tu equipo y aumentar la productividad? Nuestras herramientas administrativas están diseñadas para ayudarte a lograr tus objetivos. Con nuestra solución, podrás gestionar tu tiempo de manera efectiva, priorizar tareas y aumentar la colaboración en equipo. Inscríbete ahora y descubre cómo podemos ayudarte a llevar tu negocio al siguiente nivel. [Link de pago] #productividad #herramientasadministrativas #eficiencia"
 
 **Post para grupos:**
 
-"Hola a todos, les queremos ofrecer una oportunidad para mejorar su productividad y aumentar sus ventas. Nuestras herramientas administrativas y cursos de marketing están diseñados para ayudarles a lograr sus objetivos. ¡Prueben ahora y comiencen a ver resultados! [link de pago]"
+"Hola a todos, les quiero compartir una oportunidad para mejorar la productividad y eficiencia en nuestros trabajos. Estoy utilizando herramientas administrativas que me han ayudado a gestionar mi tiempo de manera efectiva y a aumentar mi colaboración en equipo. Si están interesados en saber más, les dejo el link de pago para que puedan inscribirse. [Link de pago]"
 
 **Estado de WhatsApp:**
 
-"¿Quieres mejorar tu productividad y aumentar tus ventas? Prueba nuestras herramientas administrativas y cursos de marketing ahora [link de pago]"
+"¿Necesitas mejorar tu productividad? Te recomiendo nuestras herramientas administrativas. Puedes inscribirte aquí: [Link de pago]"
