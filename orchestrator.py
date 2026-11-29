@@ -76,9 +76,12 @@ def call_provider(provider, prompt):
         data = response.json()
 
         if provider["name"] == "gemini":
-            return data["candidates"]["content"]["parts"]["text"]
+            first_candidate = next(iter(data["candidates"]))
+            first_part = next(iter(first_candidate["content"]["parts"]))
+            return first_part["text"]
 
-        return data["choices"]["message"]["content"]
+        first_choice = next(iter(data["choices"]))
+        return first_choice["message"]["content"]
 
     except Exception as error:
         print(f"[{provider['name']}] Error: {error}")
