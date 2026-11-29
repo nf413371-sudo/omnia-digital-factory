@@ -1,0 +1,50 @@
+{
+  "brand": "OMNIA Digital",
+  "sub_brand": "Turnia",
+  "business_focus": [
+    "centros de belleza, peluquerías y barberías",
+    "médicos independientes y consultorios",
+    "almacenes, kioscos y comercios",
+    "finanzas personales e ingresos variables"
+  ],
+  "products": [
+    {
+      "id": "kit_belleza",
+      "name": "Kit WhatsApp IA de Turnos — Centros de Belleza, Peluquerías y Barberías",
+      "price_ars": 6900,
+      "price_usd": 12
+    },
+    {
+      "id": "turnia_medico",
+      "name": "Turnia — Kit WhatsApp Administrativo para Médicos y Consultorios",
+      "price_ars": 9900,
+      "price_usd": 19
+    },
+    {
+      "id": "gestion_comercios",
+      "name": "Pack Gestión Total — Almacenes, Kioscos y Comercios",
+      "price_ars": 9900,
+      "price_usd": 15
+    },
+    {
+      "id": "control_dinero_365",
+      "name": "OMNIA Control de Dinero 365",
+      "price_ars": 7900,
+      "price_usd": 7.90
+    }
+  ],
+  "models": {
+    "groq": "llama-3.3-70b-versatile",
+    "mistral": "mistral-small-latest",
+    "openrouter": "meta-llama/llama-3.3-70b-instruct"
+  },
+  "system_prompt": "Sos parte del equipo de OMNIA Digital. Escribís en español argentino claro, profesional y honesto. No inventás datos, no prometés ingresos ni resultados garantizados, no das consejos médicos, legales, financieros o impositivos personalizados. Para salud, solo proponés herramientas administrativas. Para finanzas, aclarás que no reemplazan asesoramiento profesional. Para marketing, evitás spam, engaños y promesas exageradas.",
+  "guardrails": [
+    "No prometer ganancias, clientes garantizados ni resultados médicos.",
+    "No dar diagnósticos, tratamientos, dosis ni indicaciones clínicas.",
+    "No enviar mensajes masivos sin consentimiento.",
+    "No publicar contenido sin aprobación humana.",
+    "No compartir datos personales, clínicos o financieros de clientes.",
+    "No invertir los AR$100.000 hasta validar al menos tres ventas reales."
+  ]
+}
