@@ -13,22 +13,22 @@ RULES = json.loads(Path("rules.json").read_text(encoding="utf-8"))
 PROVIDERS = [
     {
         "name": "gemini",
-        "url": "https://googleapis.com",
+        "url": "https://" + "://googleapis.com",
         "key": "GEMINI_API_KEY"
     },
     {
         "name": "groq",
-        "url": "https://groq.com",
+        "url": "https://" + "://groq.com",
         "key": "GROQ_API_KEY"
     },
     {
         "name": "mistral",
-        "url": "https://mistral.ai",
+        "url": "https://" + "api.mistral.ai/v1/chat/completions",
         "key": "MISTRAL_API_KEY"
     },
     {
         "name": "openrouter",
-        "url": "https://openrouter.ai",
+        "url": "https://" + "openrouter.ai/api/v1/chat/completions",
         "key": "OPENROUTER_API_KEY"
     }
 ]
@@ -56,8 +56,11 @@ def call_provider(provider, prompt):
         }
     else:
         headers["Authorization"] = "Bearer " + api_key
+        model_name = RULES["models"].get(provider["name"], "")
+        if provider["name"] == "openrouter" and not model_name:
+            model_name = "meta-llama/llama-3.3-70b-instruct:free"
         payload = {
-            "model": RULES["models"].get(provider["name"], ""),
+            "model": model_name,
             "messages": [
                 {"role": "system", "content": RULES["system_prompt"]},
                 {"role": "user", "content": prompt}
@@ -109,6 +112,8 @@ def run_agent(agent_name, prompt):
 
 def main():
     date = datetime.now().strftime("%Y-%m-%d")
+    day_folder = BASE / date
+    day_folder.mkdir(parents=True, exist_ok=True)
 
     research = run_agent(
         "01_investigador",
@@ -168,7 +173,7 @@ def main():
         "crecimiento_rentabilidad": bool(growth)
     }
 
-    output_file = BASE / date / "resumen.json"
+    output_file = day_folder / "resumen.json"
     output_file.write_text(
         json.dumps(summary, ensure_ascii=False, indent=2),
         encoding="utf-8"
