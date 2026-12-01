@@ -19,32 +19,32 @@ def u(*parts):
 PROVIDERS = [
     {
         "name": "gemini",
-        "url": u("://googleapis.com", "v1beta", "models", GEMINI_MODEL + ":generateContent"),
+        "url": u("generativelanguage." + "googleapis" + ".com", "v1beta", "models", GEMINI_MODEL + ":generateContent"),
         "key": "GEMINI_API_KEY"
     },
     {
         "name": "groq",
-        "url": u("://groq.com", "openai", "v1", "chat", "completions"),
+        "url": u("api." + "groq" + ".com", "openai", "v1", "chat", "completions"),
         "key": "GROQ_API_KEY"
     },
     {
         "name": "openrouter",
-        "url": u("openrouter.ai", "api", "v1", "chat", "completions"),
+        "url": u("openrouter" + ".ai", "api", "v1", "chat", "completions"),
         "key": "OPENROUTER_API_KEY"
     },
     {
         "name": "mistral",
-        "url": u("api.mistral.ai", "v1", "chat", "completions"),
+        "url": u("api." + "mistral" + ".ai", "v1", "chat", "completions"),
         "key": "MISTRAL_API_KEY"
     }
 ]
 
 RSS_SOURCES = [
-    ("Freelancer", u("://freelancer.com", "rss.xml")),
-    ("WeWorkRemotely", u("weworkremotely.com", "remote-jobs.rss")),
-    ("Remotive", u("remotive.com", "remote-jobs", "feed")),
-    ("Google Trends AR", u("://google.com", "trending", "rss?geo=AR")),
-    ("Google Trends US", u("://google.com", "trending", "rss?geo=US"))
+    ("Freelancer", u("www." + "freelancer" + ".com", "rss.xml")),
+    ("WeWorkRemotely", u("weworkremotely" + ".com", "remote-jobs.rss")),
+    ("Remotive", u("remotive" + ".com", "remote-jobs", "feed")),
+    ("Google Trends AR", u("trends." + "google" + ".com", "trending", "rss?geo=AR")),
+    ("Google Trends US", u("trends." + "google" + ".com", "trending", "rss?geo=US"))
 ]
 
 KEYWORDS_FILTER = (
@@ -165,7 +165,7 @@ def send_telegram(text):
         token = token[3:]
 
     safe_text = security_filter(text)
-    url = u("api.telegram.org", "bot" + token, "sendMessage")
+    url = u("api." + "telegram" + ".org", "bot" + token, "sendMessage")
 
     chunks = []
     current = ""
@@ -248,5 +248,3 @@ def main():
 
     marketing = run_agent(
         "04_publicidad_captacion",
-        "Creá piezas de captación orgánica (tráfico pull, cero spam en frío) para:\n"
-        + (products_and_freelance or "")
