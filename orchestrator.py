@@ -1,4 +1,4 @@
-import json
+ import json
 import os
 from datetime import datetime
 from pathlib import Path
@@ -11,32 +11,33 @@ BASE.mkdir(exist_ok=True)
 RULES = json.loads(Path("rules.json").read_text(encoding="utf-8"))
 GEMINI_MODEL = RULES["models"].get("gemini", "gemini-2.5-flash")
 
+H = "https://"
 PROVIDERS = [
     {
         "name": "gemini",
-        "url": f"https://googleapis.com{GEMINI_MODEL}:generateContent",
+        "url": H + "://googleapis.com" + GEMINI_MODEL + ":generateContent",
         "key": "GEMINI_API_KEY"
     },
     {
         "name": "groq",
-        "url": "https://groq.com",
+        "url": H + "://groq.com",
         "key": "GROQ_API_KEY"
     },
     {
         "name": "mistral",
-        "url": "https://mistral.ai",
+        "url": H + "api.mistral.ai/v1/chat/completions",
         "key": "MISTRAL_API_KEY"
     },
     {
         "name": "openrouter",
-        "url": "https://openrouter.ai",
+        "url": H + "openrouter.ai/api/v1/chat/completions",
         "key": "OPENROUTER_API_KEY"
     }
 ]
 
 
 def call_provider(provider, prompt):
-    api_key = os.getenv(provider["key"])
+    api_key = os.getenv(provider["key"], "").strip()
     if not api_key:
         print(f"[{provider['name']}] Sin API key.")
         return None
@@ -90,13 +91,13 @@ def call_provider(provider, prompt):
 
 
 def send_telegram(text):
-    token = os.getenv("TELEGRAM_BOT_TOKEN")
-    chat_id = os.getenv("TELEGRAM_CHAT_ID")
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id:
         print("Telegram omitido: faltan TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID.")
         return False
 
-    url = f"https://telegram.org{token}/sendMessage"
+    url = H + "api.telegram.org/bot" + token + "/sendMessage"
     chunks = []
     current = ""
     for paragraph in text.split("\n"):
