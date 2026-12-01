@@ -127,12 +127,10 @@ def main():
     growth = run_agent("06_director_crecimiento_rentabilidad", PROVIDERS, system_prompt, build_growth_prompt(research, asset))
 
     report = (
-        "OMNIA DIGITAL - REPORTE DIARIO (DOBLE MOTOR + INTERNET REAL)" + NL + NL
-        + f"Investigador: {'OK' if research else 'FALLO'} | Fabrica/B2B: {'OK' if asset else 'FALLO'} | QA: {'OK' if qa else 'FALLO'}" + NL
-        + f"Publicidad: {'OK' if marketing else 'FALLO'} | Cierre: {'OK' if closing else 'FALLO'} | CFO: {'OK' if growth else 'FALLO'}" + NL + NL
-        + "=== AUDITORIA QA ===" + NL + (qa or "")[:600] + NL + NL
-        + "=== ACTIVO Y PROPUESTA FREELANCE B2B LISTA ===" + NL + (asset or "")[:1600] + NL + NL
-        + "=== GUIONES Y PINES PARA PUBLICAR HOY ===" + NL + (marketing or "Sin guiones hoy.")[:1300]
+        "OMNIA DIGITAL - OFERTAS REALES Y PROPUESTA LISTA PARA CERRAR" + NL + NL
+        + "=== 1. PROYECTOS DETECTADOS HOY (CON LINKS) ===" + NL + (research or "")[:1200] + NL + NL
+        + "=== 2. PROPUESTA B2B LISTA PARA COPIAR Y POSTULAR ===" + NL + (asset or "")[1200:3400] + NL + NL
+        + "=== 3. RESPUESTAS DE CIERRE WHATSAPP / PORTAL ===" + NL + (closing or "")[:800]
     )
 
     send_telegram(report)
