@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -36,10 +37,27 @@ PROVIDERS = [
 ]
 
 
+def security_filter(text):
+    if not text:
+        return ""
+    patterns = [
+        (r"AIza[0-9A-Za-z\-_]{35}", "[CLAVE_BLOQUEADA]"),
+        (r"gsk_[0-9A-Za-z]{40,}", "[CLAVE_BLOQUEADA]"),
+        (r"sk-[0-9A-Za-z\-_]{20,}", "[CLAVE_BLOQUEADA]"),
+        (r"\d{8,10}:[A-Za-z0-9_-]{30,}", "[TOKEN_BLOQUEADO]"),
+        (r"\b\d{22}\b", "[CBU_BLOQUEADO]"),
+        (r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", "[EMAIL_BLOQUEADO]"),
+        (r"docs\.google\.com/[^\s)]+/edit[^\s)]*", "[LINK_EDIT_BLOQUEADO_USAR_COPY]")
+    ]
+    cleaned = text
+    for pat, replacement in patterns:
+        cleaned = re.sub(pat, replacement, cleaned)
+    return cleaned
+
+
 def call_provider(provider, prompt):
     api_key = os.getenv(provider["key"], "").strip()
     if not api_key:
-        print(f"[{provider['name']}] Sin API key.")
         return None
 
     headers = {"Content-Type": "application/json"}
@@ -57,9 +75,7 @@ def call_provider(provider, prompt):
         }
     else:
         headers["Authorization"] = "Bearer " + api_key
-        model_name = RULES["models"].get(provider["name"], "openrouter/free")
-        if provider["name"] == "openrouter":
-            model_name = "openrouter/free"
+        model_name = "openrouter/free" if provider["name"] == "openrouter" else RULES["models"].get(provider["name"], "")
         payload = {
             "model": model_name,
             "messages": [
@@ -70,23 +86,14 @@ def call_provider(provider, prompt):
         }
 
     try:
-        response = requests.post(
-            provider["url"],
-            headers=headers,
-            json=payload,
-            timeout=45
-        )
+        response = requests.post(provider["url"], headers=headers, json=payload, timeout=50)
         response.raise_for_status()
         data = response.json()
 
         if provider["name"] == "gemini":
-            first_candidate = next(iter(data["candidates"]))
-            first_part = next(iter(first_candidate["content"]["parts"]))
-            return first_part["text"]
+            return next(iter(data["candidates"]))["content"]["parts"][0]["text"]
 
-        first_choice = next(iter(data["choices"]))
-        return first_choice["message"]["content"]
-
+        return next(iter(data["choices"]))["message"]["content"]
     except Exception as error:
         print(f"[{provider['name']}] Error: {error}")
         return None
@@ -96,16 +103,17 @@ def send_telegram(text):
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id:
-        print("Telegram omitido: faltan TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID.")
         return False
 
     if token.lower().startswith("bot"):
         token = token[3:]
 
+    safe_text = security_filter(text)
     url = H + "api.telegram.org/bot" + token + "/sendMessage"
+
     chunks = []
     current = ""
-    for paragraph in text.split("\n"):
+    for paragraph in safe_text.split("\n"):
         candidate = (current + "\n" + paragraph).strip()
         if len(candidate) > 3500 and current:
             chunks.append(current)
@@ -118,16 +126,10 @@ def send_telegram(text):
     for chunk in chunks:
         resp = requests.post(
             url,
-            json={
-                "chat_id": chat_id,
-                "text": chunk,
-                "disable_web_page_preview": True
-            },
+            json={"chat_id": chat_id, "text": chunk, "disable_web_page_preview": True},
             timeout=20
         )
         resp.raise_for_status()
-        if not resp.json().get("ok"):
-            raise RuntimeError("Telegram rechazó el mensaje")
     return True
 
 
@@ -135,17 +137,13 @@ def run_agent(agent_name, prompt):
     for provider in PROVIDERS:
         result = call_provider(provider, prompt)
         if result:
+            safe_result = security_filter(result)
             date = datetime.now().strftime("%Y-%m-%d")
             folder = BASE / date / agent_name
             folder.mkdir(parents=True, exist_ok=True)
-
-            file_path = folder / "resultado.md"
-            file_path.write_text(result, encoding="utf-8")
-
-            print(f"OK: {agent_name} generado con {provider['name']}")
-            return result
-
-    print(f"ERROR: ningún proveedor respondió para {agent_name}")
+            (folder / "resultado.md").write_text(safe_result, encoding="utf-8")
+            print(f"OK: {agent_name} con {provider['name']}")
+            return safe_result
     return None
 
 
@@ -156,86 +154,88 @@ def main():
 
     research = run_agent(
         "01_investigador",
-        "Analizá señales de demanda, palabras clave buscadas en YouTube/Pinterest/Google y objeciones de compra para: "
-        + ", ".join(RULES["business_focus"])
-        + ". Priorizá 1 oportunidad principal del día puntuada de 0 a 100 (con recomendación APROBAR o INVESTIGAR MÁS) y 2 secundarias. "
-        "Separá claramente evidencia de hipótesis y escribí 'dato no verificado' cuando no haya respaldo."
+        "Actuás como Investigador de Demanda de OMNIA Digital con DOBLE MOTOR DE INGRESOS. "
+        "No inventes volúmenes de búsqueda ni ventas; escribí 'dato no verificado' si no hay respaldo. "
+        "Separá siempre Evidencia observada, Hipótesis y Recomendación.\n\n"
+        "Segmentá el reporte diario en exactamente estos 3 BLOQUES:\n"
+        "BLOQUE 1 — MERCOSUR (Argentina, Brasil, Uruguay, Paraguay, Chile — monedas ARS, BRL, UYU, CLP, USD): "
+        "Necesidades urgentes en comercios, estética, salud administrativa (sin datos clínicos) y pymes sobre turnos, caja, stock, vencimientos y WhatsApp.\n"
+        "BLOQUE 2 — PORTALES FREELANCE B2B (Upwork, Fiverr, Workana, Freelancer, Malt, LinkedIn): "
+        "Detectá tipos de proyectos publicados con presupuesto en español, portugués o inglés que pidan Google Sheets, Excel, plantillas Canva, flujos de WhatsApp Business o sistemas administrativos simples. "
+        "DESCARTÁ automáticamente proyectos que exijan programación pesada o software de escritorio.\n"
+        "BLOQUE 3 — MERCADO GLOBAL (Gumroad / Etsy / Pinterest — EE.UU. y España): "
+        "Búsquedas recurrentes de plantillas editables y sistemas administrativos en inglés y español.\n\n"
+        "Puntuá cada oportunidad de 0 a 100 (Demanda 30, Urgencia 20, Diferenciación 15, Facilidad 15, Internacional 10, Margen 10) "
+        "y marcá al final la ÚNICA oportunidad ganadora de hoy (APROBAR)."
     )
 
-    products = run_agent(
+    products_and_freelance = run_agent(
         "02_fabrica_productos",
         "Con base en esta investigación:\n"
-        + (research or "Sin datos previos.")
-        + "\n\nDiseñá mejoras de alto valor percibido para el producto priorizado hoy y prepará: "
-        "1) 3 plantillas de mensajes de WhatsApp listas para copiar, "
-        "2) 1 propuesta de servicio 'Llave en Mano / Setup Express' de alto ticket para ofrecer en la postventa, "
-        "3) verificá que Turnia incluya siempre aviso de alcance 100% administrativo sin datos clínicos."
+        + (research or "Sin investigación.")
+        + "\n\nEntregá dos activos listos para usar desde el celular:\n"
+        "1) MOTOR 1 (Producto Digital 24/7): Estructura exacta del activo o mejora aprobada (pestañas de Sheets/Excel o páginas Canva) + ficha lista en Español e Inglés.\n"
+        "2) MOTOR 2 (Proyecto Freelance B2B): Redactá una PROPUESTA COMERCIAL COMPLETA lista para copiar y postular en Workana/Upwork/Freelancer/LinkedIn "
+        "para el proyecto B2B detectado hoy (mostrando entregable claro, plazo de 48-72h y precio sugerido en USD y ARS, sin prometer resultados falsos)."
     )
 
     qa = run_agent(
         "03_auditor_qa",
-        "Actuá como Auditor QA y Legal (Argentina: Ley 25.326 y Ley 24.240). "
-        "Revisá el siguiente material y emití un veredicto explícito al inicio: [APROBADO] o [BLOQUEADO - CORREGIR]. "
-        "Bloqueá si hay consejos médicos, recolección de datos clínicos en Turnia, promesas de dinero garantizado o spam en frío. Material:\n"
-        + (products or "No hay material disponible.")
+        "Actuá como Auditor QA y Seguridad de OMNIA Digital (Argentina Ley 25.326 y Ley 24.240). "
+        "Emití veredicto explícito al inicio: [APROBADO] o [BLOQUEADO - CORREGIR]. "
+        "Verificá que no haya consejos médicos ni datos clínicos, que no se prometan ganancias garantizadas, que los enlaces de Google usen /copy y nunca /edit, y que las propuestas freelance sean realistas y éticas:\n"
+        + (products_and_freelance or "Sin material.")
     )
 
     marketing = run_agent(
         "04_publicidad_captacion",
-        "Creá piezas de tráfico orgánico (pull, cero spam en frío) basadas en:\n"
-        + (products or "")
-        + "\n\nEntregá: 2 guiones verticales de 25 segundos para Reels/TikTok/Shorts, "
-        "1 descripción optimizada para Pin de Pinterest Business y 1 secuencia de 3 Estados de WhatsApp (Problema -> Demo -> CTA)."
+        "Creá piezas de captación orgánica (tráfico pull, cero spam en frío) para:\n"
+        + (products_and_freelance or "")
+        + "\n\nEntregá: 1) 2 Pines SEO para Pinterest Business (título, descripción y texto en imagen), "
+        "2) 1 guion vertical de 25 segundos para Reels/Shorts/TikTok, "
+        "3) 1 secuencia de 3 Estados de WhatsApp."
     )
 
     closing = run_agent(
         "05_asistente_cierre",
-        "Creá respuestas rápidas breves de WhatsApp Business para: precio, qué incluye, cómo hacer copia en Drive (/copy), "
-        "formas de pago y oferta adicional de Configuración Express (alto ticket). "
-        "Recordá derivar consultas clínicas a un profesional."
+        "Prepará respuestas rápidas de WhatsApp Business para vender tanto el producto digital como el servicio freelance a medida: "
+        "1) Qué incluye, 2) Cómo se entrega (/copy o archivo descargable), 3) Alcance del servicio personalizado y tiempos de entrega."
     )
 
     growth = run_agent(
         "06_director_crecimiento_rentabilidad",
-        "Actuá como CFO y Director de Crecimiento de OMNIA Digital. "
+        "Actuá como CFO y Director de Crecimiento de OMNIA Digital.\n"
         "Con base en lo generado hoy:\n"
         + (research or "")
-        + "\n\nDefiní: 1) La acción comercial número 1 para ejecutar hoy en menos de 45 minutos desde el celular, "
-        "2) Cómo empaquetar un servicio freelance B2B repetible usando estos agentes para cobrar entre AR$45.000 y AR$80.000/mes, "
-        "3) Control estricto para mantener intactos los AR$100.000 de reserva hasta lograr 3 ventas reales aprobadas."
+        + "\n\nDefiní: 1) La acción número 1 para ejecutar hoy en menos de 45 minutos desde el Z Flip 4 (eligiendo entre publicar un producto o enviar la propuesta freelance), "
+        "2) Cálculo neto de margen en ARS y USD, "
+        "3) Control estricto de que los AR$100.000 de reserva siguen intactos hasta lograr 3 ventas reales aprobadas."
     )
 
     summary = {
         "fecha": date,
         "investigador": bool(research),
-        "fabrica": bool(products),
-        "qa": bool(qa),
+        "fabrica_y_freelance": bool(products_and_freelance),
+        "qa_seguridad": bool(qa),
         "marketing": bool(marketing),
         "cierre": bool(closing),
-        "crecimiento_rentabilidad": bool(growth)
+        "cfo": bool(growth)
     }
+    (day_folder / "resumen.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    output_file = day_folder / "resumen.json"
-    output_file.write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2),
-        encoding="utf-8"
-    )
-
-    estado_agentes = "\n".join([f"- {k}: {'OK' if v else 'FALLO'}" for k, v in summary.items() if k != "fecha"])
     mensaje_telegram = (
-        f"OMNIA DIGITAL — REPORTE DIARIO ({date})\n\n"
-        f"ESTADO DE AGENTES:\n{estado_agentes}\n\n"
-        f"=== 1. AUDITORÍA QA ===\n{(qa or 'Sin salida')[:1800]}\n\n"
-        f"=== 2. ACCIÓN DEL DÍA (CFO) ===\n{(growth or 'Sin salida')[:2500]}\n\n"
-        f"=== 3. GUIONES Y ESTADOS LISTOS ===\n{(marketing or 'Sin salida')[:3500]}\n\n"
-        "Revisar antes de publicar. Cero spam en frío."
+        f"OMNIA DIGITAL — DOBLE MOTOR ({date})\n\n"
+        f"=== 1. INVESTIGADOR (MERCOSUR / FREELANCE / GLOBAL) ===\n{(research or '')[:3000]}\n\n"
+        f"=== 2. AUDITORÍA QA Y SEGURIDAD ===\n{(qa or '')[:1200]}\n\n"
+        f"=== 3. PRODUCTO Y PROPUESTA FREELANCE LISTA ===\n{(products_and_freelance or '')[:3200]}\n\n"
+        f"=== 4. ACCIÓN DEL DÍA (CFO) ===\n{(growth or '')[:2000]}\n\n"
+        f"=== 5. PINTEREST Y GUIONES ===\n{(marketing or '')[:2000]}"
     )
 
     try:
-        sent = send_telegram(mensaje_telegram)
-        print("Telegram enviado:", sent)
+        send_telegram(mensaje_telegram)
     except Exception as exc:
-        print("ERROR TELEGRAM:", type(exc).__name__, str(exc)[:300])
+        print("ERROR TELEGRAM:", exc)
 
 
 if __name__ == "__main__":
