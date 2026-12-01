@@ -1,9 +1,9 @@
 {
   "fecha": "2026-12-01",
   "investigador": true,
-  "fabrica": true,
-  "qa": true,
+  "fabrica_y_freelance": true,
+  "qa_seguridad": true,
   "marketing": true,
   "cierre": true,
-  "crecimiento_rentabilidad": true
+  "cfo": true
 }

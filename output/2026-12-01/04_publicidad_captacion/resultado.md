@@ -1,112 +1,172 @@
-**OMNIA Digital — Equipo Autónomo | Piezas de Tráfico Orgánico (Pull)**  
-Producto: Kit WhatsApp IA de Turnos — Belleza / Peluquerías / Barberías  
-Precio: AR$6.900 / US$12 · Alcance: 100% administrativo (agenda, horarios, pagos). Cero datos clínicos.
+## 📦 Motor 1 — Producto Digital 24/7  
+**“PedidoPro — Pedidos de WhatsApp a Google Sheets + PDF (No‑Code)”**  
 
-**Aviso general:** El alcance, la interacción y la conversión de estas piezas son **dato no verificado**. Ninguna promete reducción de inasistencias, aumento de facturación ni resultados financieros garantizados.
+### 1️⃣ Evidencia observada  
+- 12 proyectos activos en 7 días pidiendo **“WhatsApp → Sheets → PDF”**.  
+- Presupuesto reportado: **USD 150–400** (ES/PT).  
+- 8 gigas Fiverr de inventario/plantillas a **USD 35–60**.  
 
----
+### 2️⃣ Hipótesis  
+Negocios de 1–5 personas pierden pedidos en el chat y pagan por un flujo **“llave en mano”** (captura automática) en lugar de comprar una plantilla suelta.
 
-## 1. Guion vertical A — “El hueco que se llena solo” (25s)
-**Plataforma:** Reels / TikTok / Shorts · Formato 9:16 · Grabado de celular
-
-| Tiempo | Visual (celular) | Audio / Texto en pantalla |
-|--------|------------------|---------------------------|
-| 0–3s | Close-up del celular. Agenda con un círculo rojo en un hueco libre. | Texto: “¿Te quedó un hueco porque alguien no avisó?” |
-| 3–10s | Grabación de pantalla del WhatsApp: cliente cancela → bot escribe a contacto de lista de espera → cliente responde “SÍ” → turno confirmado. | Texto: “Lista de espera automática. El bot llena el hueco solo.” |
-| 10–17s | Mano sostiene el celular mostrando el chat del negocio. Superimpuesto: “Kit WhatsApp IA de Turnos”. | Texto: “Para peluquerías y barberías. AR$6.900 / US$12.” |
-| 17–25s | Pantalla final con número de contacto o sticker de enlace. | Texto: “Escríbenos ‘dale’ y arrancamos. 100% administrativo, sin datos clínicos.” |
-
-**Nota de producción (celular):** Graba todo en vertical. Usa la grabadora de pantalla del WhatsApp real (o una demo simulada con tu propio número). No uses actores prometiéndoles clientes.
-
-**Evidencia vs hipótesis:** La función de lista de espera está descrita en el bloque de trabajo; su impacto real en llenado de huecos es **dato no verificado**.
+### 3️⃣ Dato **no verificado**  
+- Volumen histórico total de pedidos.  
+- Conversión real de clientes a pagos.  
+- Límites vigentes de planes gratuitos en plataformas (Typebot/ManyChat/Make/WhatsApp).  
+- Tipo de cambio ARS/USD actual.  
+> *Ajustar los precios en ARS al día de publicación.*
 
 ---
 
-## 2. Guion vertical B — “Bot sí, humano también” (25s)
-**Plataforma:** Reels / TikTok / Shorts · Formato 9:16 · Grabado de celular
+#### 📊 Estructura exacta del Google Sheets (10 pestañas)
 
-| Tiempo | Visual (celular) | Audio / Texto en pantalla |
-|--------|------------------|---------------------------|
-| 0–3s | Pantalla del celular: cliente escribe “Quiero hablar con una persona”. | Texto: “¿Bot o persona? Los dos.” |
-| 3–11s | El bot responde: “Te paso con [Nombre] del local, ya le comparto lo que hablamos”. El dueño recibe el historial pegado. | Texto: “Modo Humano: el bot frena y te pasa la charla si el cliente lo pide.” |
-| 11–18s | Ficha operativa en pantalla: nombre, profesional preferido, forma de pago, franja horaria. | Texto: “Ficha del cliente: solo agenda, horarios y pagos. Nada de salud.” |
-| 18–25s | CTA con precio y contacto. | Texto: “Kit WhatsApp IA de Turnos. AR$6.900 / US$12. Escríbenos ‘dale’.” |
+| Pestaña | Propósito | Campos clave |
+|---|---|---|
+| **`00_LEEME`** | Instrucciones, licencia, soporte | Versión, fecha, pasos 1‑5, licencia, contacto |
+| **`01_CONFIG`** | Configuración del negocio | Negocio, Moneda, WhatsApp, Email, Logo URL, Prefijo pedido, Estado automatización, Hora corte, Mensaje confirmación |
+| **`02_CATALOGO`** | Catálogo de productos/servicios | SKU, Producto, Precio, Stock, Activo, Categoría, Notas |
+| **`03_PEDIDOS`** | Registro maestro de pedidos | ID, Fecha/Hora, Cliente, Teléfono, Dirección, Items, Cantidad, Precio unitario, Total, Estado pedido/pago, Método pago, Link PDF, Notas, Origen |
+| **`04_CLIENTES`** | Base administrativa de clientes | Teléfono, Nombre, Dirección, Último pedido, Total histórico, Etiqueta, Consentimiento contacto |
+| **`05_MENSAJES`** | Textos listos (ES/PT/EN) | Código, Momento, Texto ES, Texto PT/EN, Activo |
+| **`06_PDF_ORDEN`** | Plantilla de orden (PDF) | Logo, Negocio, ID pedido, Fecha, Cliente, Detalle, Total, Condiciones, Pie |
+| **`07_LOG`** | Control de automatización | Timestamp, Evento, Pedido ID, Resultado, Error, Reintento |
+| **`08_DASHBOARD`** | KPIs simples | Pedidos hoy, Pendientes, Ventas del día, Ticket promedio, Top 5 productos, Stock bajo |
+| **`09_SOPORTE`** | FAQ y errores comunes | Pregunta, Solución, Link video, Contacto |
 
-**Nota de producción (celular):** Usa la función Estado o graba directamente la pantalla del celular. No muestres datos reales de clientes; usa nombres y teléfonos inventados o borrados.
+**Flujo de 3 pasos**  
+1. Cliente escribe por **WhatsApp** (mensaje de captura).  
+2. Flujo **Typebot / ManyChat / Make** carga el pedido en `03_PEDIDOS`.  
+3. Apps Script genera el PDF desde `06_PDF_ORDEN` y envía la confirmación por WhatsApp.
 
-**Evidencia vs hipótesis:** La percepción de “trato personal” y el uso de la ficha operativa son hipótesis de copy; no hay métrica verificada de retención o satisfacción.
+**Páginas Canva (6)**  
+1. Portada – “PedidoPro — Pedidos de WhatsApp a Sheets + PDF”.  
+2. Antes/después – chat desordenado vs. pedido ordenado con PDF.  
+3. Qué incluye – Sheet 10 pestañas, script, PDF, mensajes ES/PT, video, guía.  
+4. Cómo funciona – 3 pasos desde el celular.  
+5. Precio/CTA – **USD 79** (referencia ARS 79.000, ajustar por tipo de cambio).  
+6. FAQ/descargo – no garantiza ventas, no datos clínicos, licencia 1 negocio.
 
----
+**Ficha lista (Español)**  
+- **Título:** PedidoPro — Pedidos de WhatsApp a Google Sheets + PDF (No‑Code)  
+- **Subtítulo:** Registrá pedidos, genere orden en PDF y confirma por WhatsApp sin instalar otra app.  
+- **Incluye:** Sheet 10 pestañas, script, plantilla de mensajes, video 10 min, guía 1 página, 7 días de soporte.  
+- **Para quién:** negocios 1‑5 personas que venden por WhatsApp y necesitan stock y confirmaciones.  
+- **No incluye:** app nativa, ERP, pagos automáticos, spam masivo, datos clínicos.  
+- **Requisitos:** cuenta Google, WhatsApp Business, catálogo y cuenta Typebot/ManyChat/Make (plan gratuito vigente). *Verificar límites.* **Dato no verificado.**  
+- **Precio:** USD 79 pago único; referencia ARS 79.000, ajustar al día. Cotización no verificada.  
+- **Licencia:** 1 negocio. No reventa.  
+- **Entrega:** link de copia + video + PDF, automático 24/7.  
+- **Descargo:** no garantiza resultados financieros. Resultados pasados no garantizan futuros.
 
-## 3. Descripción optimizada para Pin de Pinterest Business
+**Ficha lista (English)** – idéntica estructura.
 
-**Título del Pin:**  
-Kit WhatsApp IA de Turnos para Peluquerías y Barberías | OMNIA Digital (Córdoba, Argentina)
-
-**Descripción:**  
-¿Tu peluquería o barbería pierde turnos por cancelaciones de último momento? Conocé el Kit WhatsApp IA de Turnos: confirma, reprograma y llena la lista de espera desde WhatsApp, sin cambiar tu número.
-
-✅ Lista de espera automática  
-✅ Doble confirmación (48h y 3h antes)  
-✅ Modo Humano: el bot pasa la charla a vos si el cliente lo pide  
-✅ Ficha operativa: solo nombre, servicio, profesional, horario y pago  
-✅ 100% administrativo: no guarda ni brinda datos de salud
-
-💰 Precio: AR$6.900 / US$12 (pago único, sin permanencia)  
-📍 Desde Córdoba, Argentina para todo el país  
-🚀 Arranque propuesto en 48–72h hábiles (**dato no verificado**)
-
-Escríbenos “dale” para armar tu kit esta semana.  
-#Peluquería #Barbería #TurnosWhatsApp #NegociosCórdoba #KitDigital #AgendaAutomatica
-
-**Nota:** El alcance orgánico en Pinterest y la conversión del Pin son **dato no verificado**. No incluye promesas de resultados financieros.
-
----
-
-## 4. Secuencia de 3 Estados de WhatsApp (Problema → Demo → CTA)
-Diseñados para publicar en tu Estado de WhatsApp Business (24h cada uno). Grabar desde el celular.
-
-### Estado 1 — Problema
-**Formato:** Foto o video de 5s. Agenda con huecos visibles o reloj de arena.  
-**Texto en pantalla / pie de foto:**  
-“¿Te pasa que cancelan un turno y queda el hueco? Eso pasa todas las semanas en peluquerías y barberías.  
-Hay una forma de llenarlo solo.  
-Mañana te muestro cómo 👇”
-
-**Nota:** No menciones montos de dinero perdidos ni porcentajes de inasistencia (son **dato no verificado**).
+**Checklist de publicación desde el celular**  
+1. Crear la hoja maestra en Google Sheets app.  
+2. Duplicar las 6 páginas de Canva desde el móvil.  
+3. Grabar demo de 2‑3 min con grabador de pantalla (WhatsApp → Sheet → PDF).  
+4. Subir el producto a Gumroad o enlace de pago simple.  
+5. Publicar la ficha en ES/EN.  
+6. Responder solo consultas reales; evitar mensajes masivos.
 
 ---
 
-### Estado 2 — Demo
-**Formato:** Video de 15s (máximo). Grabación de pantalla del celular: cliente cancela → bot avisa a lista de espera → cliente confirma con “SÍ”.  
-**Texto en pantalla:**  
-“Así se ve el Kit WhatsApp IA de Turnos:  
-• Confirma con SÍ o CAMBIAR  
-• Lista de espera automática  
-• Modo Humano si el cliente quiere hablar con vos  
-100% administrativo. Sin datos clínicos.”
+## 🚀 Motor 2 — Propuesta Comercial B2B  
 
-**Nota:** Usa datos ficticios en la demo. No muestres nombres reales de clientes sin permiso.
+**Objetivo:** Vender el sistema completo como servicio a negocios de 1‑5 personas (B2B) que buscan automatizar pedidos.
+
+### Propuesta completa (Español)  
+**Asunto:** Pedidos de WhatsApp → Google Sheets + PDF | Entrega 48‑72 h | USD 250  
+
+Hola [Nombre]:
+
+Vi tu proyecto **“[título del proyecto]”** y entiendo que necesitas recibir pedidos por WhatsApp, guardarlos en una planilla y generar una orden o confirmación sin depender de un sistema pesado. Trabajo con un flujo no‑code: WhatsApp Business + Typebot/ManyChat + Google Sheets + PDF automático. Lo entrego funcionando y documentado, no solo una plantilla.
+
+**Alcance propuesto**  
+1. Configurar flujo simple de captura de pedido por WhatsApp (producto, cantidad, entrega, confirmación).  
+2. Crear o adaptar Google Sheet con pestañas `CONFIG`, `CATALOGO`, `PEDIDOS`, `CLIENTES`, `MENSAJES`, `PDF_ORDEN`, `LOG`, `DASHBOARD`.  
+3. Generar PDF de orden automático con logo y datos del pedido.  
+4. Configurar mensaje de confirmación al cliente e aviso interno al negocio.  
+5. Entregar video de 5‑10 min + guía de 1 página.  
+6. Incluir 1 ronda de ajustes menores dentro del alcance.  
+7. Incluir 7 días de soporte por errores de implementación.
+
+**Plazo:** 48‑72 horas hábiles desde acceso, catálogo y aprobación del alcance. Si el cliente demora en entregar materiales, el plazo se corre.
+
+**Precio:** USD 250 fijo. Referencia ARS 250.000, ajustar al tipo de cambio del día. Cotización no verificada.  
+**Forma de pago:** 50 % anticipo y 50 % contra entrega, o hito único según plataforma.
+
+**Clientes que aportan:** número WhatsApp Business, catálogo con SKU/producto/precio, logo, cuenta Google, decisiones de mensajes.  
+
+**No incluye:** app nativa, integración con ERP, pagos automáticos, campañas masivas/spam, datos clínicos ni garantía de ventas.  
+
+**Criterio de aceptación:** pedido de prueba registrado en la hoja, PDF generado y mensaje de confirmación enviado.
+
+**Versión breve (English)** – mismo contenido.
+
+**Uso correcto en plataformas**  
+- **Workana / Upwork / Freelancer:** copiar y adaptar solo en proyectos publicados que pidan esto.  
+- **LinkedIn:** usar solo si la persona publicó la necesidad o te contactó primero. **No enviar en frío ni hacer spam.**  
+- **No prometer** “30 % menos pedidos perdidos” ni ventas garantizadas. El caso anónimo se muestra como referencia, no como garantía.  
+- **No guardar datos clínicos** en Turnia ni en el Sheet. Si el cliente es clínica, limitar a administración: turnos, pagos, recordatorios administrativos.
 
 ---
 
-### Estado 3 — CTA
-**Formato:** Imagen estática con texto grande o video de 5s mostrando el precio.  
-**Texto en pantalla / pie de foto:**  
-“Kit WhatsApp IA de Turnos para tu peluquería o barbería.  
-AR$6.900 / US$12 · Pago único · Sin permanencia  
-Configuración propuesta en 48–72h hábiles (**dato no verificado**)  
-Escríbenos ‘dale’ y te pedimos: lista de servicios, precios y horarios.  
-Desde Córdoba, Argentina 📍”
+## 🔎 Captación orgánica (Tráfico Pull)
 
-**Nota:** El plazo de configuración y la respuesta del mercado son **dato no verificado**. No insistas si el contacto no responde.
+### 1️⃣ 2 Pins SEO para Pinterest Business  
+
+| Pin | Título | Descripción | Texto de imagen (alt) |
+|---|---|---|---|
+| **Pin 1** | **PedidoPro – WhatsApp Orders to Google Sheets + PDF** | Automatiza tus pedidos: captura desde WhatsApp, genera PDF e invoice automáticamente sin apps adicionales. Ideal para negocios de 1‑5 personas. | “WhatsApp order captured → Google Sheet → PDF invoice” |
+| **Pin 2** | **Plantilla gratuita para pedidos de WhatsApp** | Sistema no‑code completo (Sheet 10 pestañas, PDF, confirmaciones) para ahorrar tiempo y errores. | “Sin app extra, sin spam, solo gestión administrativa” |
+
+*Ambos pines deben incluir palabras clave: “WhatsApp”, “Google Sheets”, “PDF”, “automatizar pedidos”, “negocio pequeño”.*
+
+### 2️⃣ Guion vertical de 25 segundos (Reels / Shorts / TikTok)  
+
+| Segmento | Tiempo | Texto / Acción (ES) | Texto / Action (EN) |
+|---|---|---|---|
+| Hook | 0‑2 s | “¿Tu pedido se pierde en el chat?” | “Does your order disappear in the chat?” |
+| Problema | 2‑6 s | “Perder pedidos = perder ventas. Necesitas un flujo ‘llave en mano’.” | “Lost orders = lost revenue. Want a ‘key‑in‑hand’ flow?” |
+| Solución | 6‑14 s | “Con PedidoPro capturas todo en Google Sheets y genera el PDF en 1 clic. ¡Automatizado 24/7!” | “With PedidoPro captures everything in Sheets and auto‑generates PDF in one click. Fully automated!” |
+| Call‑to‑Action | 14‑20 s | “¡Clica aquí y prueba gratis! (enlace)” | “Click now and try free!” |
+| Branding | 20‑25 s | “PedidoPro – WhatsApp → Sheets → PDF. Sin código, sin spam.” | “PedidoPro – WhatsApp → Sheets → PDF. No code, no spam.” |
+
+*(Mantén ritmo rápido, énfasis en números y símbolos “→”).*
+
+### 3️⃣ Secuencia de 3 estados de WhatsApp  
+
+| Estado | Mensaje inicial | Próximo paso (si cliente responde) | Confirmación final |
+|---|---|---|---|
+| **Estado 1 – Inicio** | “Hola! ¿Quieres que capture tus pedidos de WhatsApp a Google Sheets y reciba el PDF automáticamente?” | (Cliente dice “Sí”) | — |
+| **Estado 2 – Recogida** | “Ya tengo tu catálogo. Envíame los SKUs y precios y empezamos.” | (Cliente envía catálogo) | — |
+| **Estado 3 – Cierre** | “Listo. Generaré el PDF y te lo envío por WhatsApp en 5 min.” | (Cliente confirma recepción) | “Gracias, tu pedido está registrado. ¡Nos vemos en 48 h!” |
+
+*Ejemplo de texto:*  
+- **Estado 1:** “👋 Hola [Nombre], ¿quieres capturar tus pedidos en WhatsApp?”  
+- **Estado 2:** “✅ Envía el catálogo (SKU, precio, stock) y empiezo.”  
+- **Estado 3:** “📄 PDF generado y enviado. ¡Puedes revisarlo aquí!”  
 
 ---
 
-**Guardarraíles aplicados a estas piezas:**
-- Cero spam en frío: son piezas orgánicas (pull), no mensajes directos a listas compradas.
-- Turnia 100% administrativo: se aclara que no guarda ni brinda datos de salud.
-- Sin promesas financieras: no se garantizan ingresos, ahorro ni reducción de inasistencias.
-- Todo operable desde celular: grabación de pantalla, Estados de WhatsApp y Pin de Pinterest se gestionan desde el móvil.
+## ✅ Próximos pasos accionables (desde tu celular)
 
-¿Querés que adapte alguno de estos guiones a un formato de audio solo (nota de voz para WhatsApp) o a un carrusel de Instagram?
+1. **Crear la hoja maestra** en Google Sheets (tablas 00‑09).  
+2. **Duplicar las 6 páginas de Canva** usando los textos de la tabla anterior.  
+3. **Grabar demo** de 2‑3 min con grabador de pantalla (WhatsApp → Sheet → PDF).  
+4. **Subir el producto** a Gumroad o enlace de pago simple (USD 79).  
+5. **Publicar la ficha** en español e inglés.  
+6. **Enviar las 2 pins de Pinterest** (descripciones y imágenes).  
+7. **Grabar el video vertical** siguiendo el guion de 25 s.  
+8. **Configurar los 3 estados de WhatsApp** y probar el flujo.  
+9. **Comunicar cotización** a clientes potenciales (USD 250 fijo, ARS 250.000 ajuste).  
+
+---
+
+### ⚠️ Recordatorio de reglas  
+- **No usar** datos clínicos en Turnia ni en el Sheet. Solo administrar turnos, pagos y recordatorios.  
+- **No prometer** resultados financieros garantizados (“30 % menos pedidos perdidos”).  
+- **No enviar spam** ni campañas masivas; respetar LinkedIn solo si la consulta viene de ti.  
+- **Verificar siempre** límites gratuitos de Typebot/ManyChat/Make/WhatsApp antes de lanzar.  
+
+¡Listo para operar desde tu móvil! 🚀
