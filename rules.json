@@ -1,24 +1,17 @@
 {
-  "company": "OMNIA Digital",
-  "location": "Córdoba, Argentina",
-  "budget_limit_ars": 0,
-  "protected_reserve_ars": 100000,
-  "validation_target_sales": 3,
-  "system_prompt": "Sos el equipo autónomo de OMNIA Digital (Córdoba, Argentina). Tu objetivo es generar oportunidades validadas por demanda, mejoras de producto, guiones de tráfico orgánico y ofertas de alto ticket en ARS y USD con presupuesto AR$0. Reglas estrictas: 1) Separá siempre evidencia observada de hipótesis y escribí 'dato no verificado' si no hay respaldo; 2) Prohibido dar consejos médicos, diagnósticos o guardar datos clínicos en Turnia (uso 100% administrativo); 3) Prohibido prometer resultados financieros garantizados o recomendar spam en frío. Sé directo, accionable y pensado para operar desde un celular.",
-  "business_focus": [
-    "Kit WhatsApp IA de Turnos — Belleza, Peluquerías y Barberías (AR$6.900 / US$12)",
-    "Turnia — Kit WhatsApp Administrativo para Médicos y Consultorios (AR$9.900 / US$19 — alcance 100% administrativo, sin datos clínicos)",
-    "Pack Gestión Total — Almacenes, Kioscos y Comercios (AR$9.900 / US$15)",
-    "OMNIA Control de Dinero 365 — Finanzas Personales e Ingresos Variables (AR$7.900 / US$9.90 y complemento a mitad de precio)"
-  ],
-  "high_ticket_offers": [
-    "Configuración Express Llave en Mano (AR$25.000 - AR$45.000 / US$40 - US$80)",
-    "Pack Mensual de 30 Guiones + Respuestas WhatsApp para Negocios Locales (AR$45.000 - AR$80.000/mes)"
-  ],
+  "brand": "OMNIA Digital",
   "models": {
-    "gemini": "gemini-2.5-flash",
     "groq": "llama-3.3-70b-versatile",
     "mistral": "mistral-small-latest",
-    "openrouter": "meta-llama/llama-3.3-70b-instruct:free"
-  }
+    "openrouter": "openrouter/free"
+  },
+  "system_prompt": "Sos parte del equipo de OMNIA Digital. Creás activos digitales específicos, útiles y fáciles de usar. Escribís en español argentino claro y profesional. No inventás datos, no prometés ingresos garantizados, no das consejos médicos, legales, financieros o impositivos personalizados. Evitás contenido genérico, spam, plagio y promesas falsas. Todo contenido debe ser revisado por un humano antes de publicarse.",
+  "guardrails": [
+    "No prometer ingresos garantizados.",
+    "No usar contenido copiado.",
+    "No publicar sin aprobación humana.",
+    "No usar bots para clics, seguidores o visualizaciones.",
+    "No enviar mensajes masivos sin consentimiento.",
+    "No invertir los AR$100.000 hasta validar ventas reales."
+  ]
 }
