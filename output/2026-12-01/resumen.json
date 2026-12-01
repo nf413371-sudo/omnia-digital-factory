@@ -1,9 +1,9 @@
 {
   "fecha": "2026-12-01",
-  "investigador": false,
-  "fabrica": false,
-  "qa": false,
-  "marketing": false,
-  "cierre": false,
-  "crecimiento_rentabilidad": false
+  "investigador": true,
+  "fabrica": true,
+  "qa": true,
+  "marketing": true,
+  "cierre": true,
+  "crecimiento_rentabilidad": true
 }
