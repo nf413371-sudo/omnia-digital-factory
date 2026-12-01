@@ -9,26 +9,27 @@ BASE = Path("output")
 BASE.mkdir(exist_ok=True)
 
 RULES = json.loads(Path("rules.json").read_text(encoding="utf-8"))
+GEMINI_MODEL = RULES["models"].get("gemini", "gemini-2.5-flash")
 
 PROVIDERS = [
     {
         "name": "gemini",
-        "url": "https://" + "://googleapis.com",
+        "url": f"https://googleapis.com{GEMINI_MODEL}:generateContent",
         "key": "GEMINI_API_KEY"
     },
     {
         "name": "groq",
-        "url": "https://" + "://groq.com",
+        "url": "https://groq.com",
         "key": "GROQ_API_KEY"
     },
     {
         "name": "mistral",
-        "url": "https://" + "api.mistral.ai/v1/chat/completions",
+        "url": "https://mistral.ai",
         "key": "MISTRAL_API_KEY"
     },
     {
         "name": "openrouter",
-        "url": "https://" + "openrouter.ai/api/v1/chat/completions",
+        "url": "https://openrouter.ai",
         "key": "OPENROUTER_API_KEY"
     }
 ]
@@ -36,7 +37,6 @@ PROVIDERS = [
 
 def call_provider(provider, prompt):
     api_key = os.getenv(provider["key"])
-
     if not api_key:
         print(f"[{provider['name']}] Sin API key.")
         return None
@@ -56,9 +56,7 @@ def call_provider(provider, prompt):
         }
     else:
         headers["Authorization"] = "Bearer " + api_key
-        model_name = RULES["models"].get(provider["name"], "")
-        if provider["name"] == "openrouter" and not model_name:
-            model_name = "meta-llama/llama-3.3-70b-instruct:free"
+        model_name = RULES["models"].get(provider["name"], "meta-llama/llama-3.3-70b-instruct:free")
         payload = {
             "model": model_name,
             "messages": [
@@ -91,10 +89,45 @@ def call_provider(provider, prompt):
         return None
 
 
+def send_telegram(text):
+    token = os.getenv("TELEGRAM_BOT_TOKEN")
+    chat_id = os.getenv("TELEGRAM_CHAT_ID")
+    if not token or not chat_id:
+        print("Telegram omitido: faltan TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID.")
+        return False
+
+    url = f"https://telegram.org{token}/sendMessage"
+    chunks = []
+    current = ""
+    for paragraph in text.split("\n"):
+        candidate = (current + "\n" + paragraph).strip()
+        if len(candidate) > 3500 and current:
+            chunks.append(current)
+            current = paragraph
+        else:
+            current = candidate
+    if current:
+        chunks.append(current)
+
+    for chunk in chunks:
+        resp = requests.post(
+            url,
+            json={
+                "chat_id": chat_id,
+                "text": chunk,
+                "disable_web_page_preview": True
+            },
+            timeout=20
+        )
+        resp.raise_for_status()
+        if not resp.json().get("ok"):
+            raise RuntimeError("Telegram rechazó el mensaje")
+    return True
+
+
 def run_agent(agent_name, prompt):
     for provider in PROVIDERS:
         result = call_provider(provider, prompt)
-
         if result:
             date = datetime.now().strftime("%Y-%m-%d")
             folder = BASE / date / agent_name
@@ -117,50 +150,53 @@ def main():
 
     research = run_agent(
         "01_investigador",
-        "Analizá dolores, tendencias y objeciones de compra para: "
+        "Analizá señales de demanda, palabras clave buscadas en YouTube/Pinterest/Google y objeciones de compra para: "
         + ", ".join(RULES["business_focus"])
-        + ". Devolvé: 3 dolores reales, 3 objeciones, 3 ángulos de venta y 3 ideas de contenido. No inventes datos."
+        + ". Priorizá 1 oportunidad principal del día puntuada de 0 a 100 (con recomendación APROBAR o INVESTIGAR MÁS) y 2 secundarias. "
+        "Separá claramente evidencia de hipótesis y escribí 'dato no verificado' cuando no haya respaldo."
     )
 
     products = run_agent(
         "02_fabrica_productos",
-        "Mejorá los productos de OMNIA Digital. Proponé 3 mejoras concretas, "
-        "5 mensajes de WhatsApp y 1 estructura de PDF para cada producto. "
-        "No incluyas consejos médicos, diagnósticos ni promesas de resultados."
+        "Con base en esta investigación:\n"
+        + (research or "Sin datos previos.")
+        + "\n\nDiseñá mejoras de alto valor percibido para el producto priorizado hoy y prepará: "
+        "1) 3 plantillas de mensajes de WhatsApp listas para copiar, "
+        "2) 1 propuesta de servicio 'Llave en Mano / Setup Express' de alto ticket para ofrecer en la postventa, "
+        "3) verificá que Turnia incluya siempre aviso de alcance 100% administrativo sin datos clínicos."
     )
 
     qa = run_agent(
         "03_auditor_qa",
-        "Revisá el siguiente material como auditor de calidad. "
-        "Buscá errores ortográficos, frases confusas, enlaces rotos, promesas falsas, "
-        "riesgos legales y fórmulas incorrectas. Material:\n"
+        "Actuá como Auditor QA y Legal (Argentina: Ley 25.326 y Ley 24.240). "
+        "Revisá el siguiente material y emití un veredicto explícito al inicio: [APROBADO] o [BLOQUEADO - CORREGIR]. "
+        "Bloqueá si hay consejos médicos, recolección de datos clínicos en Turnia, promesas de dinero garantizado o spam en frío. Material:\n"
         + (products or "No hay material disponible.")
     )
 
     marketing = run_agent(
         "04_publicidad_captacion",
-        "Creá 3 guiones de TikTok/Reels de máximo 25 segundos, "
-        "1 post para LinkedIn, 1 post para grupos y 1 estado de WhatsApp. "
-        "No publiques automáticamente. Incluí llamada a la acción y link de pago."
+        "Creá piezas de tráfico orgánico (pull, cero spam en frío) basadas en:\n"
+        + (products or "")
+        + "\n\nEntregá: 2 guiones verticales de 25 segundos para Reels/TikTok/Shorts, "
+        "1 descripción optimizada para Pin de Pinterest Business y 1 secuencia de 3 Estados de WhatsApp (Problema -> Demo -> CTA)."
     )
 
     closing = run_agent(
         "05_asistente_cierre",
-        "Creá respuestas breves para: precio, entrega, garantía, reembolso, "
-        "formas de pago y compatibilidad. No prometas resultados, no inventes disponibilidad "
-        "y derivá consultas clínicas a un profesional."
+        "Creá respuestas rápidas breves de WhatsApp Business para: precio, qué incluye, cómo hacer copia en Drive (/copy), "
+        "formas de pago y oferta adicional de Configuración Express (alto ticket). "
+        "Recordá derivar consultas clínicas a un profesional."
     )
 
     growth = run_agent(
         "06_director_crecimiento_rentabilidad",
-        "Actuá como Director de Crecimiento y Asesor de Rentabilidad de OMNIA Digital. "
-        "Evaluá qué producto tiene mayor potencial de caja rápida y proponé: "
-        "1) 3 mejoras de oferta o bonos irresistibles para cerrar ventas hoy, "
-        "2) 2 rubros vecinos rentables para replicar los kits si algo no tracciona, "
-        "3) ajuste sugerido de precios en pesos según inflación argentina, "
-        "4) auditoría estricta para cuidar los AR$100.000 de reserva hasta confirmar al menos 3 ventas reales. "
-        "Contexto:\n"
-        + (research or "Sin investigación disponible.")
+        "Actuá como CFO y Director de Crecimiento de OMNIA Digital. "
+        "Con base en lo generado hoy:\n"
+        + (research or "")
+        + "\n\nDefiní: 1) La acción comercial número 1 para ejecutar hoy en menos de 45 minutos desde el celular, "
+        "2) Cómo empaquetar un servicio freelance B2B repetible usando estos agentes para cobrar entre AR$45.000 y AR$80.000/mes, "
+        "3) Control estricto para mantener intactos los AR$100.000 de reserva hasta lograr 3 ventas reales aprobadas."
     )
 
     summary = {
@@ -178,6 +214,22 @@ def main():
         json.dumps(summary, ensure_ascii=False, indent=2),
         encoding="utf-8"
     )
+
+    estado_agentes = "\n".join([f"- {k}: {'OK' if v else 'FALLO'}" for k, v in summary.items() if k != "fecha"])
+    mensaje_telegram = (
+        f"OMNIA DIGITAL — REPORTE DIARIO ({date})\n\n"
+        f"ESTADO DE AGENTES:\n{estado_agentes}\n\n"
+        f"=== 1. AUDITORÍA QA ===\n{(qa or 'Sin salida')[:1800]}\n\n"
+        f"=== 2. ACCIÓN DEL DÍA (CFO) ===\n{(growth or 'Sin salida')[:2500]}\n\n"
+        f"=== 3. GUIONES Y ESTADOS LISTOS ===\n{(marketing or 'Sin salida')[:3500]}\n\n"
+        "Revisar antes de publicar. Cero spam en frío."
+    )
+
+    try:
+        sent = send_telegram(mensaje_telegram)
+        print("Telegram enviado:", sent)
+    except Exception as exc:
+        print("ERROR TELEGRAM:", type(exc).__name__, str(exc)[:300])
 
 
 if __name__ == "__main__":
