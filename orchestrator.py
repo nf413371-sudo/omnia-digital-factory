@@ -13,36 +13,38 @@ BASE.mkdir(exist_ok=True)
 RULES = json.loads(Path("rules.json").read_text(encoding="utf-8"))
 GEMINI_MODEL = RULES["models"].get("gemini", "gemini-2.5-flash")
 
-H = "https://"
+def u(*parts):
+    return "https:" + "//" + "/".join(parts)
+
 PROVIDERS = [
     {
         "name": "gemini",
-        "url": H + "://googleapis.com" + GEMINI_MODEL + ":generateContent",
+        "url": u("://googleapis.com", "v1beta", "models", GEMINI_MODEL + ":generateContent"),
         "key": "GEMINI_API_KEY"
     },
     {
         "name": "groq",
-        "url": H + "://groq.com",
+        "url": u("://groq.com", "openai", "v1", "chat", "completions"),
         "key": "GROQ_API_KEY"
     },
     {
         "name": "openrouter",
-        "url": H + "openrouter.ai/api/v1/chat/completions",
+        "url": u("openrouter.ai", "api", "v1", "chat", "completions"),
         "key": "OPENROUTER_API_KEY"
     },
     {
         "name": "mistral",
-        "url": H + "api.mistral.ai/v1/chat/completions",
+        "url": u("api.mistral.ai", "v1", "chat", "completions"),
         "key": "MISTRAL_API_KEY"
     }
 ]
 
 RSS_SOURCES = [
-    ("Freelancer Excel/Sheets", H + "://freelancer.com"),
-    ("WeWorkRemotely", H + "://weworkremotely.com"),
-    ("Remotive", H + "://remotive.com"),
-    ("Google Trends AR", H + "://google.com"),
-    ("Google Trends US", H + "://google.com")
+    ("Freelancer", u("://freelancer.com", "rss.xml")),
+    ("WeWorkRemotely", u("weworkremotely.com", "remote-jobs.rss")),
+    ("Remotive", u("remotive.com", "remote-jobs", "feed")),
+    ("Google Trends AR", u("://google.com", "trending", "rss?geo=AR")),
+    ("Google Trends US", u("://google.com", "trending", "rss?geo=US"))
 ]
 
 KEYWORDS_FILTER = (
@@ -163,7 +165,7 @@ def send_telegram(text):
         token = token[3:]
 
     safe_text = security_filter(text)
-    url = H + "api.telegram.org/bot" + token + "/sendMessage"
+    url = u("api.telegram.org", "bot" + token, "sendMessage")
 
     chunks = []
     current = ""
