@@ -14,60 +14,25 @@ def u(*parts):
 
 
 FEEDS = {
-    "freelancer_ar": u("www." + "freelancer" + ".com.ar", "jobs", "rss"),
-    "freelancer_com": u("www." + "freelancer" + ".com", "jobs", "rss"),
-    "weworkremotely": u("weworkremotely" + ".com", "categories", "remote-programming-jobs.rss"),
-    "remotive": u("remotive" + ".com", "api", "remote-jobs?category=design"),
-    "google_trends_ar": u("trends." + "google" + ".com", "trending", "rss?geo=AR"),
-    "google_trends_us": u("trends." + "google" + ".com", "trending", "rss?geo=US")
+    "freelancer_excel": u("www." + "freelancer" + ".com", "rss", "projects", "excel.xml"),
+    "freelancer_sheets": u("www." + "freelancer" + ".com", "rss", "projects", "google-sheets.xml"),
+    "freelancer_admin": u("www." + "freelancer" + ".com", "rss", "projects", "data-entry.xml"),
+    "remotive_admin": u("remotive" + ".com", "api", "remote-jobs?category=business"),
+    "google_trends_ar": u("trends." + "google" + ".com", "trending", "rss?geo=AR")
 }
 
 SEGMENTS = {
     "mercosur": {
-        "currencies": ["ARS", "BRL", "UYU", "CLP", "USD"],
-        "focus": [
-            "negocios locales",
-            "comercios",
-            "servicios",
-            "plantillas de Excel",
-            "planillas de control",
-            "WhatsApp Business",
-            "Canva"
-        ]
+        "currencies": ["ARS", "USD", "BRL", "UYU", "CLP"],
+        "focus": ["comercios", "estetica", "stock", "caja", "turnos", "Excel", "Google Sheets", "WhatsApp Business"]
     },
     "freelance_b2b": {
-        "include": [
-            "Google Sheets",
-            "Excel",
-            "Canva",
-            "WhatsApp Business",
-            "data entry",
-            "data cleaning",
-            "PDF to Excel",
-            "virtual assistant",
-            "social media",
-            "lead generation"
-        ],
-        "exclude": [
-            "Python developer",
-            "React developer",
-            "Node.js developer",
-            "mobile app developer",
-            "blockchain",
-            "machine learning engineer"
-        ]
+        "include": ["Google Sheets", "Excel", "Canva", "WhatsApp Business", "data entry", "virtual assistant", "inventario", "presupuestos"],
+        "exclude": ["Python developer", "React", "Node.js", "mobile app", "blockchain", "machine learning"]
     },
     "global_market": {
         "markets": ["United States", "Spain", "LATAM"],
         "platforms": ["Gumroad", "Etsy", "Pinterest"],
-        "product_types": [
-            "Canva templates",
-            "Excel templates",
-            "Notion templates",
-            "AI prompts",
-            "digital planners",
-            "CV templates",
-            "business checklists"
-        ]
+        "product_types": ["Excel templates", "Google Sheets templates", "Canva templates", "AI prompts"]
     }
 }
