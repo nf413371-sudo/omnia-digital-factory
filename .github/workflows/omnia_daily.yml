@@ -1,4 +1,4 @@
-name: OMNIA Digital Daily Factory
+name: OMNIA Daily Asset Factory
 
 on:
   schedule:
@@ -9,20 +9,34 @@ permissions:
   contents: write
 
 jobs:
-  run-factory:
+  run-agents:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify entrypoint
+        run: |
+          test -f agents_runner.py
+          test -f config.py
+          test -f security.py
+          test -f feeds.py
+          test -f ai_client.py
+          test -f agents.py
+          test -f telegram_notify.py
+          test -f rules.json
+          test -f requirements.txt
 
       - name: Run OMNIA agents
         env:
@@ -32,12 +46,19 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python orchestrator.py
-
-      - name: Save generated outputs
         run: |
-          git config user.name "OMNIA Bot"
-          git config user.email "bot@omnia-digital.local"
+          python agents_runner.py
+
+      - name: Upload daily output
+        uses: actions/upload-artifact@v4
+        with:
+          name: omnia-output-${{ github.run_id }}
+          path: output
+
+      - name: Commit generated files
+        run: |
+          git config --local user.email "omnia-bot@://github.com"
+          git config --local user.name "OMNIA Digital Bot"
           git add output
-          git diff --cached --quiet || git commit -m "chore: salida diaria OMNIA Digital"
+          git diff --staged --quiet || git commit -m "Actualización diaria de agentes OMNIA"
           git push
