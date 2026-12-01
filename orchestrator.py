@@ -24,14 +24,14 @@ PROVIDERS = [
         "key": "GROQ_API_KEY"
     },
     {
-        "name": "mistral",
-        "url": H + "api.mistral.ai/v1/chat/completions",
-        "key": "MISTRAL_API_KEY"
-    },
-    {
         "name": "openrouter",
         "url": H + "openrouter.ai/api/v1/chat/completions",
         "key": "OPENROUTER_API_KEY"
+    },
+    {
+        "name": "mistral",
+        "url": H + "api.mistral.ai/v1/chat/completions",
+        "key": "MISTRAL_API_KEY"
     }
 ]
 
@@ -57,7 +57,9 @@ def call_provider(provider, prompt):
         }
     else:
         headers["Authorization"] = "Bearer " + api_key
-        model_name = RULES["models"].get(provider["name"], "meta-llama/llama-3.3-70b-instruct:free")
+        model_name = RULES["models"].get(provider["name"], "openrouter/free")
+        if provider["name"] == "openrouter":
+            model_name = "openrouter/free"
         payload = {
             "model": model_name,
             "messages": [
@@ -96,6 +98,9 @@ def send_telegram(text):
     if not token or not chat_id:
         print("Telegram omitido: faltan TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID.")
         return False
+
+    if token.lower().startswith("bot"):
+        token = token[3:]
 
     url = H + "api.telegram.org/bot" + token + "/sendMessage"
     chunks = []
