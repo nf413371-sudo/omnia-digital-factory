@@ -1,57 +1,68 @@
+from urllib.parse import urlparse
 import feedparser
 
 from config import FEEDS, INPUT_DIR
-from security import sanitize_text, detect_prompt_injection, wrap_external_data
-
+from security import (
+    sanitize_text, detect_prompt_injection,
+    security_filter, wrap_external_data
+)
 
 def read_observations():
-    file = INPUT_DIR / "observaciones.md"
-
-    if not file.exists():
+    path = INPUT_DIR / "observaciones.md"
+    if not path.is_file():
+        return ""
+    try:
+        content = path.read_text(encoding="utf-8", errors="ignore")
+        allowed, clean = security_filter(content)
+        return clean if allowed else ""
+    except OSError:
         return ""
 
-    content = file.read_text(encoding="utf-8", errors="ignore")
-
-    if detect_prompt_injection(content):
+def safe_link(value):
+    link = sanitize_text(value, 500)
+    parsed = urlparse(link)
+    if parsed.scheme not in ("https", "http"):
         return ""
-
-    return sanitize_text(content, 6000)
-
+    if not parsed.netloc or parsed.username or parsed.password:
+        return ""
+    return link
 
 def read_feed(name, url, limit=8):
     try:
         feed = feedparser.parse(url)
-        entries = feed.entries[:limit]
         lines = []
-
-        for entry in entries:
+        for entry in feed.entries[:limit]:
             title = sanitize_text(entry.get("title", ""), 180)
-            link = entry.get("link", "")
             summary = sanitize_text(entry.get("summary", ""), 500)
-
-            if detect_prompt_injection(title + " " + summary):
+            if not title or detect_prompt_injection(title + " " + summary):
                 continue
-
-            lines.append(f"- {title}\n  Link: {link}\n  Resumen: {summary}")
-
+            link = safe_link(entry.get("link", ""))
+            allowed, _ = security_filter(title + " " + summary)
+            if not allowed:
+                continue
+            line = f"- {title}\n  Resumen: {summary}"
+            if link:
+                line += f"\n  Enlace: {link}"
+            lines.append(line)
         return "\n".join(lines)
-
-    except Exception as error:
-        return f"- Error al leer {name}: {error}"
-
+    except Exception:
+        return f"- Fuente {sanitize_text(name, 80)}: error de lectura."
 
 def collect_external_data():
     blocks = []
-
     for name, url in FEEDS.items():
         content = read_feed(name, url)
-
-        if content:
+        if not content:
+            continue
+        try:
             blocks.append(wrap_external_data(name, content))
-
+        except ValueError:
+            continue
     observations = read_observations()
-
     if observations:
-        blocks.append(wrap_external_data("Observaciones del propietario", observations))
-
+        try:
+            blocks.append(wrap_external_data(
+                "Observaciones del propietario", observations))
+        except ValueError:
+            pass
     return "\n\n".join(blocks)
