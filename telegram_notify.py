@@ -32,32 +32,34 @@ def send_telegram(message):
     if token.lower().startswith("bot"):
         token = token[3:]
 
-    approved, clean_message = security_filter(message)
-
+    approved, clean = security_filter(message)
     if not approved:
         print("Mensaje bloqueado por seguridad.")
         return False
 
-    url = u("api." + "telegram" + ".org", "bot" + token, "sendMessage")
-    parts = _split_message(clean_message, limit=3800)
-    total = len(parts)
+    url = u("api.telegram.org", "bot" + token, "sendMessage")
+    parts = _split_message(clean, 3800)
 
     try:
         for idx, part in enumerate(parts, start=1):
-            header = f"📄 [Parte {idx}/{total}]\n\n" if total > 1 else ""
-            payload = {
-                "chat_id": chat_id,
-                "text": header + part,
-                "disable_web_page_preview": True
-            }
-            response = requests.post(url, json=payload, timeout=30)
+            header = f"Parte {idx}/{len(parts)}\n\n" if len(parts) > 1 else ""
+            response = requests.post(
+                url,
+                json={
+                    "chat_id": chat_id,
+                    "text": header + part,
+                    "disable_web_page_preview": True
+                },
+                timeout=30
+            )
             response.raise_for_status()
-            if idx < total:
+            if idx < len(parts):
                 time.sleep(1)
 
-        print(f"Telegram: reporte enviado en {total} parte(s).")
+        print("Telegram: reporte enviado.")
         return True
 
-    except Exception as error:
-        print(f"Telegram error: {error}")
+    except Exception:
+        print("Telegram: fallo de envío. Detalle sensible oculto.")
         return False
+
