@@ -1,0 +1,14 @@
+{
+  "guardian": "OMNIA Guardian QA",
+  "status": "CONTROLES BÁSICOS OK",
+  "errors": [],
+  "warnings": [],
+  "agents": {
+    "01_investigador_segmentado": "OK",
+    "02_fabrica_activos_y_propuestas": "OK",
+    "03_auditor_qa": "OK",
+    "04_publicidad_captacion": "OK",
+    "05_asistente_cierre": "OK",
+    "06_director_crecimiento_rentabilidad": "OK"
+  }
+}
