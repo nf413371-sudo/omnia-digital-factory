@@ -7,6 +7,7 @@ from telegram_notify import send_telegram
 from spreadsheet_factory import PRODUCTS, generate
 from spreadsheet_qa import validate
 from catalog import generate_catalog
+from guardian_qa import run_guardian
 from security import security_filter
 
 NL = chr(10)
@@ -103,6 +104,7 @@ def main():
         "demand_score": 0
     }
     catalog_path = generate_catalog([item])
+    guardian = run_guardian(get_agent_status())
 
     report = (
         "OMNIA DIGITAL - REPORTE DIARIO\n\n"
@@ -115,6 +117,10 @@ def main():
         "=== MARKETING ===\n" + (marketing or "Sin resultado") + "\n\n"
         "=== CIERRE ===\n" + (closing or "Sin resultado") + "\n\n"
         "=== CRECIMIENTO ===\n" + (growth or "Sin resultado") + "\n\n"
+        "=== OMNIA GUARDIAN QA ===\n"
+        + "Estado: " + guardian["status"] + "\n"
+        + "Errores: " + json.dumps(guardian["errors"], ensure_ascii=False) + "\n"
+        + "Advertencias: " + json.dumps(guardian["warnings"], ensure_ascii=False) + "\n\n"
         "=== ESTADO DE AGENTES ===\n"
         + json.dumps(get_agent_status(), ensure_ascii=False)
     )
