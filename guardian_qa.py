@@ -9,7 +9,7 @@ REQUIRED = [
     "config.py", "security.py", "feeds.py", "ai_client.py",
     "agents.py", "agents_runner.py", "telegram_notify.py",
     "spreadsheet_factory.py", "spreadsheet_qa.py", "catalog.py",
-    "rules.json", "requirements.txt"
+    "guardian_qa.py", "rules.json", "requirements.txt"
 ]
 
 def check_files():
