@@ -1,3 +1,4 @@
+import os
 import json
 from datetime import date
 from config import RULES_FILE, SEGMENTS, u
@@ -35,7 +36,14 @@ def build_segment_prompt():
         + "No inventes datos ni prometas ingresos."
     )
 
-def build_asset_prompt(research):
+def build_asset_prompt(research, pedido_manual=""):
+    instruccion_extra = ""
+    if pedido_manual:
+        instruccion_extra = (
+            "\nATENCIÓN - PEDIDO MANUAL PRIORITARIO DEL OPERADOR:\n"
+            + pedido_manual + "\n"
+            + "Centra el MOTOR 1 y el MOTOR 2 exclusivamente en resolver este pedido puntual.\n"
+        )
     return (
         "MOTOR 1: crea un activo digital específico y útil. "
         "Incluye nombre, público, contenido completo, precio sugerido, "
@@ -43,38 +51,42 @@ def build_asset_prompt(research):
         "MOTOR 2: prepara propuesta B2B lista para revisión humana: "
         "título, mensaje, alcance, entregables, plazo, precio y preguntas. "
         "Prioriza Excel, Sheets, Canva, data entry y asistencia virtual. "
-        "No postules ni prometas resultados.\nInvestigación:\n" + research
+        "No postules ni prometas resultados.\n"
+        + instruccion_extra
+        + "Investigación:\n" + research
     )
 
 def select_kind(text):
     text = text.lower()
     keys = {
-        "caja": ["caja diaria", "cierre de caja", "arqueo"],
+        "caja": ["caja diaria", "cierre de caja", "arqueo", "caja"],
         "stock": ["stock", "inventario"],
-        "vencimientos": ["vencimiento", "fecha de vencimiento"],
-        "presupuesto": ["presupuesto", "gastos"],
-        "deudores": ["deudores", "cuentas por cobrar"],
-        "turnos": ["turnos", "agenda"],
-        "ingresos": ["ingresos variables", "ingresos"],
+        "vencimientos": ["vencimiento", "vencimientos", "fecha de vencimiento", "lotes"],
+        "presupuesto": ["presupuesto", "gastos", "obra", "costos"],
+        "deudores": ["deudores", "cuentas por cobrar", "cobranza", "cobros", "fiado"],
+        "turnos": ["turnos", "agenda", "citas", "reservas", "pedidos"],
+        "ingresos": ["ingresos variables", "ingresos", "ventas diarias", "facturación"],
     }
     for kind, words in keys.items():
         if any(word in text for word in words):
             return kind
     return "presupuesto"
 
-def make_spreadsheet(asset, research):
-    kind = select_kind(asset + " " + research)
+def make_spreadsheet(asset, research, pedido_manual=""):
+    fuente = pedido_manual if pedido_manual else (asset + " " + research)
+    kind = select_kind(fuente)
     path = generate(kind)
     status, report = validate(path, kind)
     return kind, path, status, report
 
 def main():
+    pedido_manual = os.getenv("PEDIDO_MANUAL", "").strip()
     external = collect_external_data()
     system = RULES["system_prompt"]
     research = run_agent("01_investigador_segmentado", PROVIDERS,
                          system, build_segment_prompt() + NL + external)
     asset = run_agent("02_fabrica_activos_y_propuestas", PROVIDERS,
-                      system, build_asset_prompt(research))
+                      system, build_asset_prompt(research, pedido_manual))
     qa = run_agent("03_auditor_qa", PROVIDERS, system,
                    "Revisa utilidad, seguridad, errores y promesas falsas:\n" + asset)
     marketing = run_agent("04_publicidad_captacion", PROVIDERS, system,
@@ -87,7 +99,7 @@ def main():
     kind, path, status, report_path = "", "", "NO GENERADA", ""
     if asset:
         try:
-            kind, path, status, report_path = make_spreadsheet(asset, research)
+            kind, path, status, report_path = make_spreadsheet(asset, research, pedido_manual)
         except Exception:
             status = "RECHAZADA"
             report_path = "Error de generación o validación."
@@ -106,8 +118,12 @@ def main():
     catalog_path = generate_catalog([item])
     guardian = run_guardian(get_agent_status())
 
+    encabezado = "OMNIA DIGITAL - REPORTE DIARIO"
+    if pedido_manual:
+        encabezado += f" [PEDIDO MANUAL: {pedido_manual}]"
+
     report = (
-        "OMNIA DIGITAL - REPORTE DIARIO\n\n"
+        encabezado + "\n\n"
         "=== INVESTIGACIÓN ===\n" + (research or "Sin resultado") + "\n\n"
         "=== ACTIVO DIGITAL Y PROPUESTA B2B ===\n" + (asset or "Sin resultado") + "\n\n"
         "=== QA DE CONTENIDO ===\n" + (qa or "Sin resultado") + "\n\n"
