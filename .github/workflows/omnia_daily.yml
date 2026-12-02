@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '0 12 * * *'
   workflow_dispatch:
+    inputs:
+      pedido_manual:
+        description: 'Pedido puntual o trabajo pendiente a fabricar (opcional)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -64,6 +70,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PEDIDO_MANUAL: ${{ github.event.inputs.pedido_manual }}
         run: |
           python agents_runner.py
 
