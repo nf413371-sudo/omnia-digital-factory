@@ -1,143 +1,128 @@
 import json
+from datetime import date
 from config import RULES_FILE, SEGMENTS, u
 from feeds import collect_external_data
-from agents import run_agent
+from agents import run_agent, get_agent_status
 from telegram_notify import send_telegram
+from spreadsheet_factory import PRODUCTS, generate
+from spreadsheet_qa import validate
+from catalog import generate_catalog
+from security import security_filter
 
 NL = chr(10)
 RULES = json.loads(RULES_FILE.read_text(encoding="utf-8"))
 
 PROVIDERS = [
-    {
-        "name": "gemini",
-        "url": u("generativelanguage." + "googleapis" + ".com", "v1beta", "models", "gemini-2.5-flash:generateContent"),
-        "key": "GEMINI_API_KEY",
-        "model": ""
-    },
-    {
-        "name": "groq",
-        "url": u("api." + "groq" + ".com", "openai", "v1", "chat", "completions"),
-        "key": "GROQ_API_KEY",
-        "model": RULES["models"]["groq"]
-    },
-    {
-        "name": "mistral",
-        "url": u("api." + "mistral" + ".ai", "v1", "chat", "completions"),
-        "key": "MISTRAL_API_KEY",
-        "model": RULES["models"]["mistral"]
-    },
-    {
-        "name": "openrouter",
-        "url": u("openrouter" + ".ai", "api", "v1", "chat", "completions"),
-        "key": "OPENROUTER_API_KEY",
-        "model": "openrouter/free"
-    }
+    {"name": "gemini", "url": u("generativelanguage." + "googleapis" + ".com", "v1beta", "models", "gemini-2.5-flash:generateContent"), "key": "GEMINI_API_KEY", "model": ""},
+    {"name": "groq", "url": u("api." + "groq" + ".com", "openai", "v1", "chat", "completions"), "key": "GROQ_API_KEY", "model": RULES["models"]["groq"]},
+    {"name": "mistral", "url": u("api." + "mistral" + ".ai", "v1", "chat", "completions"), "key": "MISTRAL_API_KEY", "model": RULES["models"]["mistral"]},
+    {"name": "openrouter", "url": u("openrouter" + ".ai", "api", "v1", "chat", "completions"), "key": "OPENROUTER_API_KEY", "model": "openrouter/free"}
 ]
 
-
 def build_segment_prompt():
-    mercosur = SEGMENTS["mercosur"]
-    freelance = SEGMENTS["freelance_b2b"]
-    global_market = SEGMENTS["global_market"]
-
+    a, b, c = SEGMENTS["mercosur"], SEGMENTS["freelance_b2b"], SEGMENTS["global_market"]
     return (
-        "Analiza oportunidades en tres bloques:" + NL + NL
-        + "1. MERCOSUR" + NL
-        + "Monedas: " + ", ".join(mercosur["currencies"]) + NL
-        + "Enfoque: " + ", ".join(mercosur["focus"]) + NL + NL
-        + "2. PORTALES FREELANCE B2B" + NL
-        + "Incluir: " + ", ".join(freelance["include"]) + NL
-        + "Excluir: " + ", ".join(freelance["exclude"]) + NL + NL
-        + "3. MERCADO GLOBAL" + NL
-        + "Plataformas: " + ", ".join(global_market["platforms"]) + NL
-        + "Productos: " + ", ".join(global_market["product_types"]) + NL + NL
-        + "Devolve:" + NL
-        + "1. 5 oportunidades por segmento." + NL
-        + "2. 5 palabras clave de busqueda." + NL
-        + "3. 3 objeciones de compra." + NL
-        + "4. 3 angulos de venta." + NL
-        + "5. 3 productos digitales con potencial." + NL
-        + "6. 3 proyectos freelance B2B compatibles (con enlace real si aparece en datos_externos)." + NL
+        "Analiza oportunidades en tres bloques:\n"
+        + "MERCOSUR: " + ", ".join(a["currencies"]) + ". "
+        + ", ".join(a["focus"]) + "\n"
+        + "FREELANCE B2B: " + ", ".join(b["include"]) + ". "
+        + "Excluir: " + ", ".join(b["exclude"]) + "\n"
+        + "GLOBAL: " + ", ".join(c["platforms"]) + ". "
+        + ", ".join(c["product_types"]) + "\n"
+        + "Devolve oportunidades, palabras clave, objeciones, "
+        + "ángulos de venta y proyectos compatibles con enlaces reales. "
         + "No inventes datos ni prometas ingresos."
     )
 
-
 def build_asset_prompt(research):
     return (
-        "Con base en la investigacion, crea DOS entregables:" + NL + NL
-        + "MOTOR 1 - ACTIVO DIGITAL" + NL
-        + "Crea un producto digital especifico y util (pack de prompts, plantilla Canva, Excel, Notion, CV ATS o checklist). "
-        + "Inclui: nombre, publico, precio, contenido completo, descripcion para Gumroad y 3 Pines para Pinterest." + NL + NL
-        + "MOTOR 2 - PROPUESTA COMERCIAL B2B" + NL
-        + "Redacta una propuesta completa lista para copiar y postular hoy en un portal freelance. "
-        + "Inclui: titulo, mensaje de postulacion, alcance, entregables, plazo, precio sugerido en USD y ARS, y preguntas para el cliente. "
-        + "No incluyas programacion pesada ni promesas de resultados." + NL + NL
-        + "Investigacion:" + NL + research)
-
-
-def build_qa_prompt(asset):
-    return (
-        "Revisa el siguiente material como auditor de calidad y seguridad (Ley 25.326 y 24.240). "
-        "Busca errores ortograficos, contenido generico, enlaces con /edit, consejos medicos, promesas falsas y formulas incorrectas. "
-        "Si el contenido no es util, especifico o seguro, indicalo al inicio con [BLOQUEADO - CORREGIR]; si pasa, pone [APROBADO]:" + NL
-        + asset
+        "MOTOR 1: crea un activo digital específico y útil. "
+        "Incluye nombre, público, contenido completo, precio sugerido, "
+        "descripción comercial, 3 Pines y 2 guiones TikTok/Reels.\n"
+        "MOTOR 2: prepara propuesta B2B lista para revisión humana: "
+        "título, mensaje, alcance, entregables, plazo, precio y preguntas. "
+        "Prioriza Excel, Sheets, Canva, data entry y asistencia virtual. "
+        "No postules ni prometas resultados.\nInvestigación:\n" + research
     )
 
+def select_kind(text):
+    text = text.lower()
+    keys = {
+        "caja": ["caja diaria", "cierre de caja", "arqueo"],
+        "stock": ["stock", "inventario"],
+        "vencimientos": ["vencimiento", "fecha de vencimiento"],
+        "presupuesto": ["presupuesto", "gastos"],
+        "deudores": ["deudores", "cuentas por cobrar"],
+        "turnos": ["turnos", "agenda"],
+        "ingresos": ["ingresos variables", "ingresos"],
+    }
+    for kind, words in keys.items():
+        if any(word in text for word in words):
+            return kind
+    return "presupuesto"
 
-def build_marketing_prompt(asset):
-    return (
-        "Crea contenido de captacion organica para el siguiente activo digital:" + NL
-        + "1. 3 Pines SEO para Pinterest." + NL
-        + "2. 2 guiones de TikTok/Reels." + NL
-        + "3. 1 post para LinkedIn." + NL
-        + "4. 1 estado de WhatsApp." + NL
-        + "No publiques automaticamente ni prometas resultados garantizados." + NL + NL
-        + "Activo:" + NL + asset
-    )
-
-
-def build_closing_prompt(asset):
-    return (
-        "Crea respuestas breves de WhatsApp Business para: precio, entrega (/copy o archivo), compatibilidad, "
-        "reembolso, actualizaciones y formas de pago (Mercado Pago / Gumroad). No prometas ingresos garantizados." + NL + NL
-        + "Activo:" + NL + asset
-    )
-
-
-def build_growth_prompt(research, asset):
-    return (
-        "Hace un reporte de rentabilidad (CFO) para OMNIA Digital." + NL
-        + "Analiza que activos y servicios tienen mas potencial hoy en menos de 45 min desde el celular." + NL
-        + "Propone: 3 nuevos productos, 2 para eliminar, 1 ajuste de precios y 1 estrategia de crecimiento." + NL
-        + "Protege intacta la reserva de AR$100.000 hasta validar 3 ventas reales." + NL + NL
-        + "Investigacion:" + NL + research + NL + NL
-        + "Activo:" + NL + asset
-    )
-
+def make_spreadsheet(asset, research):
+    kind = select_kind(asset + " " + research)
+    path = generate(kind)
+    status, report = validate(path, kind)
+    return kind, path, status, report
 
 def main():
-    external_data = collect_external_data()
-    research_prompt = build_segment_prompt() + NL + NL + external_data
-    system_prompt = RULES["system_prompt"]
+    external = collect_external_data()
+    system = RULES["system_prompt"]
+    research = run_agent("01_investigador_segmentado", PROVIDERS,
+                         system, build_segment_prompt() + NL + external)
+    asset = run_agent("02_fabrica_activos_y_propuestas", PROVIDERS,
+                      system, build_asset_prompt(research))
+    qa = run_agent("03_auditor_qa", PROVIDERS, system,
+                   "Revisa utilidad, seguridad, errores y promesas falsas:\n" + asset)
+    marketing = run_agent("04_publicidad_captacion", PROVIDERS, system,
+                          "Crea contenido orgánico sin publicar automáticamente:\n" + asset)
+    closing = run_agent("05_asistente_cierre", PROVIDERS, system,
+                        "Crea respuestas breves de WhatsApp para el activo:\n" + asset)
+    growth = run_agent("06_director_crecimiento_rentabilidad", PROVIDERS, system,
+                       "Analiza oportunidades sin prometer resultados ni usar la reserva:\n" + research)
 
-    research = run_agent("01_investigador_segmentado", PROVIDERS, system_prompt, research_prompt)
-    asset = run_agent("02_fabrica_activos_y_propuestas", PROVIDERS, system_prompt, build_asset_prompt(research))
-    qa = run_agent("03_auditor_qa", PROVIDERS, system_prompt, build_qa_prompt(asset))
-    marketing = run_agent("04_publicidad_captacion", PROVIDERS, system_prompt, build_marketing_prompt(asset))
-    closing = run_agent("05_asistente_cierre", PROVIDERS, system_prompt, build_closing_prompt(asset))
-    growth = run_agent("06_director_crecimiento_rentabilidad", PROVIDERS, system_prompt, build_growth_prompt(research, asset))
+    kind, path, status, report_path = "", "", "NO GENERADA", ""
+    if asset:
+        try:
+            kind, path, status, report_path = make_spreadsheet(asset, research)
+        except Exception:
+            status = "RECHAZADA"
+            report_path = "Error de generación o validación."
+
+    item = {
+        "name": PRODUCTS.get(kind, ("Activo digital",))[0],
+        "type": "Planilla Excel",
+        "rubro": kind or "Pendiente",
+        "audience": "Comercios y servicios",
+        "price_ars": "A definir",
+        "price_usd": "A definir",
+        "status": "En revisión" if status == "EN REVISIÓN" else "Rechazado",
+        "path": str(path) if path else "No generado",
+        "demand_score": 0
+    }
+    catalog_path = generate_catalog([item])
 
     report = (
-        "OMNIA DIGITAL - REPORTE DIARIO COMPLETO" + NL + NL
-        + "=== 1. INVESTIGACION Y PROYECTOS DETECTADOS (CON LINKS) ===" + NL + (research or "") + NL + NL
-        + "=== 2. ACTIVO DIGITAL Y PROPUESTA B2B COMPLETA ===" + NL + (asset or "") + NL + NL
-        + "=== 3. AUDITORIA QA Y SEGURIDAD ===" + NL + (qa or "") + NL + NL
-        + "=== 4. RESPUESTAS DE CIERRE WHATSAPP / PORTAL ===" + NL + (closing or "") + NL + NL
-        + "=== 5. DIRECCION FINANCIERA (CFO) ===" + NL + (growth or "")
+        "OMNIA DIGITAL - REPORTE DIARIO\n\n"
+        "=== INVESTIGACIÓN ===\n" + (research or "Sin resultado") + "\n\n"
+        "=== ACTIVO DIGITAL Y PROPUESTA B2B ===\n" + (asset or "Sin resultado") + "\n\n"
+        "=== QA DE CONTENIDO ===\n" + (qa or "Sin resultado") + "\n\n"
+        "=== PLANILLA EXCEL ===\n"
+        + f"Tipo: {kind}\nEstado: {status}\nArchivo: {path}\nQA: {report_path}\n"
+        + f"Catálogo: {catalog_path}\n\n"
+        "=== MARKETING ===\n" + (marketing or "Sin resultado") + "\n\n"
+        "=== CIERRE ===\n" + (closing or "Sin resultado") + "\n\n"
+        "=== CRECIMIENTO ===\n" + (growth or "Sin resultado") + "\n\n"
+        "=== ESTADO DE AGENTES ===\n"
+        + json.dumps(get_agent_status(), ensure_ascii=False)
     )
-
-    send_telegram(report)
-
+    approved, clean = security_filter(report)
+    if approved:
+        send_telegram(clean)
+    else:
+        print("Reporte bloqueado por seguridad.")
 
 if __name__ == "__main__":
     main()
