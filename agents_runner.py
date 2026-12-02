@@ -124,11 +124,29 @@ def main():
         "=== ESTADO DE AGENTES ===\n"
         + json.dumps(get_agent_status(), ensure_ascii=False)
     )
+
+    if guardian["status"] != "CONTROLES BÁSICOS OK":
+        alert = (
+            "OMNIA DIGITAL - ALERTA DEL GUARDIAN\n\n"
+            "EJECUCIÓN DETENIDA POR CONTROLES DE CALIDAD.\n\n"
+            "Errores:\n"
+            + json.dumps(guardian["errors"], ensure_ascii=False)
+            + "\n\nAdvertencias:\n"
+            + json.dumps(guardian["warnings"], ensure_ascii=False)
+        )
+        approved, clean = security_filter(alert)
+        if approved:
+            send_telegram(clean)
+        print("OMNIA DETENIDA: el Guardian detectó errores.")
+        raise SystemExit(1)
+
     approved, clean = security_filter(report)
     if approved:
         send_telegram(clean)
     else:
         print("Reporte bloqueado por seguridad.")
+        raise SystemExit(1)
+
 
 if __name__ == "__main__":
     main()
