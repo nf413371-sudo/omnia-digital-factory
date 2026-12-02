@@ -74,6 +74,7 @@ def build_asset_prompt(research):
         + "No incluyas programacion pesada ni promesas de resultados." + NL + NL
         + "Investigacion:" + NL + research)
 
+
 def build_qa_prompt(asset):
     return (
         "Revisa el siguiente material como auditor de calidad y seguridad (Ley 25.326 y 24.240). "
@@ -127,10 +128,12 @@ def main():
     growth = run_agent("06_director_crecimiento_rentabilidad", PROVIDERS, system_prompt, build_growth_prompt(research, asset))
 
     report = (
-        "OMNIA DIGITAL - OFERTAS REALES Y PROPUESTA LISTA PARA CERRAR" + NL + NL
-        + "=== 1. PROYECTOS DETECTADOS HOY (CON LINKS) ===" + NL + (research or "")[:1200] + NL + NL
-        + "=== 2. PROPUESTA B2B LISTA PARA COPIAR Y POSTULAR ===" + NL + (asset or "")[1200:3400] + NL + NL
-        + "=== 3. RESPUESTAS DE CIERRE WHATSAPP / PORTAL ===" + NL + (closing or "")[:800]
+        "OMNIA DIGITAL - REPORTE DIARIO COMPLETO" + NL + NL
+        + "=== 1. INVESTIGACION Y PROYECTOS DETECTADOS (CON LINKS) ===" + NL + (research or "") + NL + NL
+        + "=== 2. ACTIVO DIGITAL Y PROPUESTA B2B COMPLETA ===" + NL + (asset or "") + NL + NL
+        + "=== 3. AUDITORIA QA Y SEGURIDAD ===" + NL + (qa or "") + NL + NL
+        + "=== 4. RESPUESTAS DE CIERRE WHATSAPP / PORTAL ===" + NL + (closing or "") + NL + NL
+        + "=== 5. DIRECCION FINANCIERA (CFO) ===" + NL + (growth or "")
     )
 
     send_telegram(report)
