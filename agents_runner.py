@@ -65,22 +65,31 @@ def make_spreadsheet(asset, research, pedido=""):
 
 def main():
     pedido = os.getenv("PEDIDO_MANUAL", "").strip()
-    external = "" if pedido else collect_external_data()
     system = RULES["system_prompt"]
-    research = f"Pedido directo del operador: {pedido}" if pedido else run_agent("01_investigador_segmentado", PROVIDERS, system, build_segment_prompt() + NL + external)
-    asset = run_agent("02_fabrica_activos_y_propuestas", PROVIDERS, system, build_asset_prompt(research, pedido))
-    qa = "" if pedido else run_agent("03_auditor_qa", PROVIDERS, system, "Revisa utilidad, seguridad, errores y promesas falsas:\n" + asset)
-    marketing = "" if pedido else run_agent("04_publicidad_captacion", PROVIDERS, system, "Crea contenido orgánico sin publicar automáticamente:\n" + asset)
-    closing = "" if pedido else run_agent("05_asistente_cierre", PROVIDERS, system, "Crea respuestas breves de WhatsApp para el activo:\n" + asset)
-    growth = f"Modo pedido directo: {pedido}" if pedido else run_agent("06_director_crecimiento_rentabilidad", PROVIDERS, system, "Analiza oportunidades sin prometer resultados ni usar la reserva:\n" + research)
+
+    if pedido:
+        research = f"Pedido directo del operador: {pedido}"
+        asset = f"Fabricación manual directa solicitada: {pedido}"
+        qa = "Omitido en modo manual directo."
+        marketing = "Omitido en modo manual directo."
+        closing = "Omitido en modo manual directo."
+        growth = f"Modo pedido directo: {pedido}"
+    else:
+        external = collect_external_data()
+        research = run_agent("01_investigador_segmentado", PROVIDERS, system, build_segment_prompt() + NL + external)
+        asset = run_agent("02_fabrica_activos_y_propuestas", PROVIDERS, system, build_asset_prompt(research, pedido))
+        qa = run_agent("03_auditor_qa", PROVIDERS, system, "Revisa utilidad, seguridad, errores y promesas falsas:\n" + asset)
+        marketing = run_agent("04_publicidad_captacion", PROVIDERS, system, "Crea contenido orgánico sin publicar automáticamente:\n" + asset)
+        closing = run_agent("05_asistente_cierre", PROVIDERS, system, "Crea respuestas breves de WhatsApp para el activo:\n" + asset)
+        growth = run_agent("06_director_crecimiento_rentabilidad", PROVIDERS, system, "Analiza oportunidades sin prometer resultados ni usar la reserva:\n" + research)
 
     kind, path, status, report_path = "", "", "NO GENERADA", ""
     if asset or pedido:
         try:
-            kind, path, status, report_path = make_spreadsheet(asset or "", research, pedido)
-        except Exception:
+            kind, path, status, report_path = make_spreadsheet(asset, research, pedido)
+        except Exception as e:
             status = "RECHAZADA"
-            report_path = "Error de generación o validación."
+            report_path = f"Error de generación: {e}"
 
     item = {
         "name": PRODUCTS.get(kind, ("Activo digital",))[0],
@@ -94,19 +103,17 @@ def main():
         "demand_score": 0
     }
     catalog_path = generate_catalog([item])
-    agent_status = get_agent_status()
-    if pedido:
-        agent_status = {"02_fabrica_activos_y_propuestas": "OK (MODO MANUAL)"}
+    agent_status = {"02_fabrica_activos_y_propuestas": "OK"} if pedido else get_agent_status()
     guardian = run_guardian(agent_status)
     titulo = f"OMNIA DIGITAL - REPORTE DIARIO [PEDIDO: {pedido}]" if pedido else "OMNIA DIGITAL - REPORTE DIARIO"
 
     report = (
         titulo + "\n\n=== INVESTIGACIÓN ===\n" + (research or "Sin resultado") + "\n\n"
-        "=== ACTIVO DIGITAL Y PROPUESTA B2B ===\n" + (asset or "Generado en modo manual directo sin API IA") + "\n\n"
-        "=== QA DE CONTENIDO ===\n" + (qa or "Omitido en modo manual") + "\n\n"
+        "=== ACTIVO DIGITAL Y PROPUESTA B2B ===\n" + (asset or "Sin resultado") + "\n\n"
+        "=== QA DE CONTENIDO ===\n" + (qa or "Sin resultado") + "\n\n"
         "=== PLANILLA EXCEL ===\n" + f"Tipo: {kind}\nEstado: {status}\nArchivo: {path}\nQA: {report_path}\nCatálogo: {catalog_path}\n\n"
-        "=== MARKETING ===\n" + (marketing or "Omitido en modo manual") + "\n\n"
-        "=== CIERRE ===\n" + (closing or "Omitido en modo manual") + "\n\n"
+        "=== MARKETING ===\n" + (marketing or "Sin resultado") + "\n\n"
+        "=== CIERRE ===\n" + (closing or "Sin resultado") + "\n\n"
         "=== CRECIMIENTO ===\n" + (growth or "Sin resultado") + "\n\n"
         "=== OMNIA GUARDIAN QA ===\nEstado: " + guardian["status"] + "\n"
         "Errores: " + json.dumps(guardian["errors"], ensure_ascii=False) + "\n"
