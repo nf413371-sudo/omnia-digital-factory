@@ -25,6 +25,12 @@ PRODUCTS = {
     "turnos": ("Control de turnos", "Servicios", [
         "Fecha", "Hora", "Cliente", "Servicio", "Estado",
         "Importe", "Observaciones"]),
+    "belleza": ("OMNIA Kit Belleza", "Salones y estética", [
+        "Fecha", "Hora", "Clienta", "Servicio", "Estado",
+        "Seña", "Importe", "Medio de pago"]),
+    "turnia": ("TURNIA Salud y Terapias", "Médicos, Psicólogos y Psicopedagogos", [
+        "Fecha", "Hora", "Paciente", "Especialidad", "Modalidad",
+        "Cobertura", "Estado", "Honorarios", "Medio de pago"]),
     "ingresos": ("Ingresos variables", "Hogares y trabajadores", [
         "Fecha", "Fuente", "Concepto", "Importe", "Moneda",
         "Medio de cobro", "Observaciones"]),
@@ -80,6 +86,16 @@ def build_workbook(kind):
         "turnos": [
             ["Turnos registrados", "=COUNTA(Datos!A2:A101)"],
             ["Importe registrado", "=SUM(Datos!F2:F101)"]],
+        "belleza": [
+            ["Turnos registrados", "=COUNTA(Datos!A2:A101)"],
+            ["Turnos confirmados", '=COUNTIF(Datos!E2:E101,"Confirmado")'],
+            ["Señas cobradas", '=COUNTIF(Datos!F2:F101,"Sí")'],
+            ["Facturación total", "=SUM(Datos!G2:G101)"]],
+        "turnia": [
+            ["Sesiones registradas", "=COUNTA(Datos!A2:A101)"],
+            ["Sesiones Psicología", '=COUNTIF(Datos!D2:D101,"Psicólogo")'],
+            ["Sesiones Psicopedagogía", '=COUNTIF(Datos!D2:D101,"Psicopedagogo")'],
+            ["Honorarios totales", "=SUM(Datos!H2:H101)"]],
         "ingresos": [
             ["Total registrado", "=SUM(Datos!D2:D101)"],
             ["Registros", "=COUNTA(Datos!A2:A101)"]],
@@ -102,6 +118,31 @@ def build_workbook(kind):
             allow_blank=True)
         data.add_data_validation(dv)
         dv.add("E2:E101")
+
+    if kind == "belleza":
+        validations = [
+            ("D", '"Belleza,Estética,Manicura,Peluquería,Gabinetes"'),
+            ("E", '"Pendiente,Confirmado,Cancelado,Realizado"'),
+            ("F", '"Sí,No"'),
+            ("H", '"Efectivo,Transferencia,Mercado Pago,Débito,Crédito"'),
+        ]
+        for col, opts in validations:
+            dv = DataValidation(type="list", formula1=opts, allow_blank=True)
+            data.add_data_validation(dv)
+            dv.add(f"{col}2:{col}101")
+
+    if kind == "turnia":
+        validations = [
+            ("D", '"Médico General,Pediatra,Psicólogo,Psicopedagogo,Otro"'),
+            ("E", '"Presencial,Online,Híbrida"'),
+            ("F", '"Obra Social,Particular,Prepaga"'),
+            ("G", '"Pendiente,Confirmado,Cancelado,Realizado"'),
+            ("I", '"Efectivo,Transferencia,Mercado Pago,Débito,Crédito"'),
+        ]
+        for col, opts in validations:
+            dv = DataValidation(type="list", formula1=opts, allow_blank=True)
+            data.add_data_validation(dv)
+            dv.add(f"{col}2:{col}101")
 
     if kind == "stock":
         dv = DataValidation(type="whole", operator="greaterThanOrEqual",
