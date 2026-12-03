@@ -37,7 +37,9 @@ def build_asset_prompt(research, pedido=""):
         "MOTOR 1: crea un activo digital específico y útil. Incluye nombre, público, contenido completo, precio sugerido, descripción comercial, 3 Pines y 2 guiones TikTok/Reels.\n"
         "MOTOR 2: prepara propuesta B2B lista para revisión humana: título, mensaje, alcance, entregables, plazo, precio y preguntas. Prioriza Excel, Sheets, Canva, data entry y asistencia virtual. No postules ni prometas resultados.\n"
         + extra + "Investigación:\n" + research
-    def select_kind(text):
+    )
+
+def select_kind(text):
     text = text.lower()
     keys = {
         "belleza": ["belleza", "estética", "estetica", "manicura", "peluquería", "peluqueria", "gabinetes"],
@@ -52,9 +54,6 @@ def build_asset_prompt(research, pedido=""):
     }
     for kind, words in keys.items():
         if any(word in text for word in words):
-            return kind
-    return "presupuesto"
-
             return kind
     return "presupuesto"
 
