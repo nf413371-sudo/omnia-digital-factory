@@ -2,7 +2,7 @@ name: OMNIA Daily Asset Factory
 
 on:
   schedule:
-    - cron: '0 12 * * *'
+    - cron: '7 12 * * *'
   workflow_dispatch:
     inputs:
       pedido_manual:
