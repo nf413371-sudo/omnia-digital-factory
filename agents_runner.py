@@ -1,7 +1,6 @@
 import os
 import json
 from pathlib import Path
-from openpyxl import load_workbook
 from config import RULES_FILE, SEGMENTS, u
 from feeds import collect_external_data
 from agents import run_agent, get_agent_status
@@ -10,13 +9,14 @@ from spreadsheet_factory import PRODUCTS, generate
 from spreadsheet_qa import validate
 from catalog import generate_catalog, BASE_CATALOG
 from guardian_qa import run_guardian
+from translator import translate_workbook
 from security import security_filter
 
 NL = chr(10)
 RULES = json.loads(RULES_FILE.read_text(encoding="utf-8"))
 
 PROVIDERS = [
-    {"name": "gemini", "url": u("generativelanguage." + "googleapis" + ".com", "v1beta", "models", "gemini-2.5-flash:generateContent"), "key": "GEMINI_API_KEY", "model": ""},
+    {"name": "gemini", "url": u("generativelanguage." + "googleapis" + ".com", "v1beta", "models", "gemini-2.0-flash:generateContent"), "key": "GEMINI_API_KEY", "model": ""},
     {"name": "groq", "url": u("api." + "groq" + ".com", "openai", "v1", "chat", "completions"), "key": "GROQ_API_KEY", "model": RULES["models"]["groq"]},
     {"name": "mistral", "url": u("api." + "mistral" + ".ai", "v1", "chat", "completions"), "key": "MISTRAL_API_KEY", "model": RULES["models"]["mistral"]},
     {"name": "openrouter", "url": u("openrouter" + ".ai", "api", "v1", "chat", "completions"), "key": "OPENROUTER_API_KEY", "model": "openrouter/free"}
@@ -30,10 +30,6 @@ PRICES = {
     "ingresos": ("$20.000", "USD 15"),
 }
 
-LANG_MAP = {
-    "EN": {"Instrucciones": "Instructions", "Datos": "Data", "Resumen": "Summary", "Producto": "Product", "Público objetivo": "Target Audience", "Indicador": "Metric", "Resultado": "Result", "Fecha": "Date", "Concepto": "Concept", "Categoría": "Category", "Importe": "Amount", "Observaciones": "Notes", "Estado": "Status", "Cliente": "Client", "Servicio": "Service", "Hora": "Time", "Lote": "Batch", "Fecha de vencimiento": "Expiration Date", "Cantidad": "Quantity", "Días restantes": "Days Left", "Pagado": "Paid", "Saldo": "Balance", "Vencimiento": "Due Date", "Fuente": "Source", "Moneda": "Currency", "Medio de cobro": "Payment Method"},
-    "PT": {"Instrucciones": "Instruções", "Datos": "Dados", "Resumen": "Resumo", "Producto": "Produto", "Público objetivo": "Público-alvo", "Indicador": "Indicador", "Resultado": "Resultado", "Fecha": "Data", "Concepto": "Conceito", "Categoría": "Categoria", "Importe": "Valor", "Observaciones": "Observações", "Estado": "Status", "Cliente": "Cliente", "Servicio": "Serviço", "Hora": "Hora", "Lote": "Lote", "Fecha de vencimiento": "Data de validade", "Cantidad": "Quantidade", "Días restantes": "Dias restantes", "Pagado": "Pago", "Saldo": "Saldo", "Vencimiento": "Vencimento", "Fuente": "Fonte", "Moneda": "Moeda", "Medio de cobro": "Forma de pagamento"},
-}
 
 def get_already_built():
     used = {i["rubro"] for i in BASE_CATALOG}
@@ -46,22 +42,6 @@ def get_already_built():
                     used.add(k)
     return used
 
-def translate_workbook(es_path, lang):
-    wb = load_workbook(es_path)
-    dic = LANG_MAP[lang]
-    for ws in wb.worksheets:
-        if ws.title in dic:
-            ws.title = dic[ws.title]
-        for row in ws.iter_rows():
-            for cell in row:
-                val = str(cell.value or "")
-                if val in dic:
-                    cell.value = dic[val]
-                elif val.startswith("="):
-                    cell.value = val.replace("Datos!", f"{dic['Datos']}!")
-    new_path = es_path.with_name(es_path.stem + f"_{lang}.xlsx")
-    wb.save(new_path)
-    return new_path
 
 def build_segment_prompt():
     a, b, c = SEGMENTS["mercosur"], SEGMENTS["freelance_b2b"], SEGMENTS["global_market"]
@@ -73,6 +53,7 @@ def build_segment_prompt():
         + "Devolve oportunidades, palabras clave, objeciones y ángulos de venta reales sin prometer ingresos."
     )
 
+
 def build_asset_prompt(research, pedido=""):
     extra = f"\nPEDIDO MANUAL PRIORITARIO: {pedido}\n" if pedido else ""
     return (
@@ -80,6 +61,7 @@ def build_asset_prompt(research, pedido=""):
         "MOTOR 2: propuesta B2B lista para revisión humana.\n"
         + extra + "Investigación:\n" + research
     )
+
 
 def select_kind(text, pedido=""):
     text = text.lower()
@@ -104,6 +86,7 @@ def select_kind(text, pedido=""):
         if any(w in text for w in keys.get(kind, [])):
             return kind
     return available[0] if available else "vencimientos"
+
 
 def main():
     pedido = os.getenv("PEDIDO_MANUAL", "").strip()
@@ -160,6 +143,7 @@ def main():
             send_telegram_file(p, f"{PRODUCTS[kind][0]} ({tag}) — {p_ars} / {p_usd}")
     else:
         raise SystemExit(1)
+
 
 if __name__ == "__main__":
     main()
