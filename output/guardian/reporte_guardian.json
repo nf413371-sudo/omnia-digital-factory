@@ -3,8 +3,7 @@
   "status": "CONTROLES BÁSICOS OK",
   "errors": [],
   "warnings": [
-    "spreadsheet_factory.py: supera 160 líneas",
-    "agents_runner.py: supera 160 líneas"
+    "spreadsheet_factory.py: supera 160 líneas"
   ],
   "agents": {
     "01_investigador_segmentado": "OK",
